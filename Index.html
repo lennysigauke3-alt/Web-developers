@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Web Developers | Beatrice - Websites That Bring You Customers</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+body{background:#fff;color:#111;line-height:1.5}
+nav{background:#111;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
+nav a{color:#fff;text-decoration:none;font-weight:bold;margin-left:12px;cursor:pointer}
+nav a.active{color:#FFD700}
+nav .logo{color:#FFD700;font-size:22px;font-weight:900}
+.page{display:none}
+.page.active{display:block}
+.top-hero{background:linear-gradient(135deg,#111 0%,#1a1a2e 40%,#0f3460 100%);color:#fff;padding:50px 20px;text-align:center}
+.top-hero h1{font-size:48px;color:#FFD700;line-height:1.1}
+.top-hero h1 span{color:#fff}
+.top-hero p{font-size:18px;max-width:650px;margin:20px auto;color:#ddd}
+.graphic-box{background:linear-gradient(45deg,#FFD700,#FF6B00);border-radius:25px;padding:25px;max-width:700px;margin:25px auto;color:#111}
+.btn{display:inline-block;background:#25D366;color:#fff;padding:16px 30px;border-radius:100px;text-decoration:none;font-weight:900;font-size:18px;margin:10px 5px;border:none;cursor:pointer}
+.btn-yellow{background:#FFD700;color:#111}
+.btn-dark{background:#111;color:#FFD700}
+.section{padding:40px 20px;max-width:950px;margin:auto}
+.section h2{text-align:center;font-size:32px;margin-bottom:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:15px;margin-top:20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.mini{border-radius:20px;padding:25px;text-align:center;color:#fff}
+.c1{background:linear-gradient(135deg,#FF6B00,#FFD700)}
+.c2{background:linear-gradient(135deg,#0f3460,#00B4DB)}
+.c3{background:linear-gradient(135deg,#11998e,#38ef7d)}
+.card{border-radius:20px;padding:25px;background:#FFF9DB;border:2px solid #FFD700;position:relative}
+.price{background:#111;color:#FFD700;display:inline-block;padding:8px 15px;border-radius:100px;font-weight:bold;margin-top:10px}
+.hot{background:#FF2D55;color:#fff;font-size:12px;padding:5px 10px;border-radius:100px;position:absolute;top:15px;right:15px}
+.feedback{background:#FFF9DB;border:2px solid #FFD700;border-radius:25px;padding:30px;max-width:700px;margin:0 auto}
+.feedback input,.feedback select,.feedback textarea{width:100%;padding:14px;margin:8px 0;border:2px solid #ddd;border-radius:12px;font-size:16px}
+.feedback label{font-weight:bold}
+.top-services{background:linear-gradient(135deg,#FF6B00,#FFD700);padding:45px 20px;text-align:center}
+.top-services h1{font-size:40px}
+footer{background:#111;color:#fff;text-align:center;padding:30px 20px}
+footer a{color:#25D366;font-weight:bold;text-decoration:none}
+@media(max-width:650px){.grid,.grid2{grid-template-columns:1fr}.top-hero h1{font-size:34px}}
+</style>
+</head>
+<body>
+
+<nav>
+<div class="logo">🌐 WEB DEVELOPERS</div>
+<div>
+<a id="nav-home" class="active" href="javascript:void(0)" onclick="showPage('home')">Home</a>
+<a id="nav-services" href="javascript:void(0)" onclick="showPage('services')">Services & Prices</a>
+<a href="javascript:void(0)" onclick="goFeedback()">Feedback</a>
+</div>
+</nav>
+
+<!-- PAGE 1 : HOME -->
+<div id="page-home" class="page active">
+<div class="top-hero">
+<div style="font-size:60px">🚀🌐📱</div>
+<h1>YOUR CUSTOMERS<br><span>ARE ONLINE.</span><br>IS YOUR BUSINESS?</h1>
+<p>Every day people in Beatrice & Harare search for shops, salons, food & services. If they can't find YOU, they buy from your competitor.</p>
+<div class="graphic-box"><h2>GET YOUR WEBSITE TODAY - ONLY $`15</h2><p>See Demo First • Pay After You Like It • No Upfront Payment • Delivery in 24 Hours • EcoCash Accepted</p></div>
+<a class="btn" href="https://wa.me/263781028643">WhatsApp Now: 0781028643</a>
+<a class="btn btn-yellow" href="javascript:void(0)" onclick="showPage('services')">See All Services →</a>
+</div>
+
+<div class="section">
+<h2>WHAT WE DO FOR YOU</h2>
+<div class="grid">
+<div class="mini c1"><div style="font-size:45px">🌐</div><h3>Websites</h3><p>Full business website that makes you look BIG.</p><br><button class="btn btn-dark" onclick="showPage('services')">From $15&lt;/button&gt;&lt;/div&gt; &lt;div class="mini c2"&gt;&lt;div style="font-size:45px"&gt;🎨&lt;/div&gt;&lt;h3&gt;Posters That Sell&lt;/h3&gt;&lt;p&gt;Eye-catching designs that bring buyers.&lt;/p&gt;&lt;br&gt;&lt;button class="btn btn-dark" onclick="showPage('services')"&gt;From $3</button></div>
+<div class="mini c3"><div style="font-size:45px">💬</div><h3>WhatsApp Setup</h3><p>Catalogue, auto-reply & price list.</p><br><button class="btn btn-dark" onclick="showPage('services')">From `$5</button></div>
+</div>
+</div>
+
+<div class="section" id="feedback">
+<h2>⭐ LEAVE YOUR FEEDBACK</h2>
+<p style="text-align:center;margin-bottom:20px">Used our service? Tell us how it was. Your feedback helps new customers trust us.</p>
+<div class="feedback">
+<form onsubmit="sendFeedback(event)">
+<label>Your Name</label>
+<input type="text" id="fname" placeholder="e.g. Tariro" required>
+<label>Your Business Type</label>
+<select id="fbiz"><option>Salon / Beauty</option><option>Shop / Tuckshop</option><option>Restaurant / Food</option><option>Church / School</option><option>Other</option></select>
+<label>How was our service?</label>
+<select id="fstars"><option>⭐⭐⭐⭐⭐ - Excellent - 5 Stars</option><option>⭐⭐⭐⭐ - Very Good - 4 Stars</option><option>⭐⭐⭐ - Good - 3 Stars</option><option>⭐⭐ - Fair - 2 Stars</option><option>⭐ - Poor - 1 Star</option></select>
+<label>Your Feedback</label>
+<textarea id="fmsg" rows="4" placeholder="Write what you liked, what we can improve..." required></textarea>
+<button type="submit" class="btn" style="width:100%">Send Feedback on WhatsApp →</button>
+<p style="font-size:13px;text-align:center;margin-top:10px">Your feedback will open WhatsApp and send to Web Developers (0781028643).</p>
+</form>
+</div>
+</div>
+
+<div class="section" style="text-align:center;background:#FFD700;border-radius:25px">
+<h2>DON'T WAIT. YOUR COMPETITOR IS ALREADY ONLINE.</h2>
+<p style="margin:15px 0">First 10 customers get FREE poster + FREE WhatsApp setup with $15 website.</p>
+<a class="btn" href="https://wa.me/263781028643">CLAIM MY $15 WEBSITE NOW</a>
+</div>
+</div>
+
+<!-- PAGE 2 : SERVICES -->
+<div id="page-services" class="page">
+<div class="top-services">
+<div style="font-size:55px">💼🔥</div>
+<h1>OUR SERVICES & PRICES</h1>
+<p style="max-width:600px;margin:10px auto">Pick yours. FREE demo, FREE WhatsApp button. Pay with EcoCash after you like it.</p>
+<a class="btn btn-dark" href="https://wa.me/263781028643">WhatsApp Now: 0781028643</a>
+</div>
+<div class="section">
+<div class="grid2">
+<div class="card"><span class="hot">MOST POPULAR</span><div style="font-size:40px">🌐</div><h3>Business Website</h3><p>Full website with photos, prices, location, WhatsApp button.</p><div class="price">ONLY 3</div><br><br><a class="btn" href="https://wa.me/263781028643">Order This</a></div>
+<div class="card"><div style="font-size:40px">💬</div><h3>WhatsApp Business Setup</h3><p>Catalogue, auto-reply, opening hours, price list.</p><div class="price">FROM 5</div><br><br><a class="btn" href="https://wa.me/263781028643">Order This</a></div>
+<div class="card"><div style="font-size:40px">🍽️</div><h3>Online Menu / Price List</h3><p>One link with all your prices.</p><div class="price">FROM 7</div><br><br><a class="btn" href="https://wa.me/263781028643">Order This</a></div>
+</div>
+</div>
+<div class="section" style="text-align:center;background:#111;color:#fff;border-radius:25px">
+<h2 style="color:#FFD700">HOW IT WORKS</h2>
+<p style="margin:15px 0;font-size:18px">1. WhatsApp Me → 2. I Make Free Demo → 3. You Like It → 4. You Pay EcoCash → 5. You Go Live</p>
+<a class="btn" href="https://wa.me/263781028643">START NOW - WhatsApp Me</a>
+<br><br>
+<button class="btn btn-yellow" onclick="showPage('home')">← Back to Home</button>
+</div>
+</div>
+
+<footer><h2>WEB DEVELOPERS</h2><p>Beatrice, Harare | WhatsApp: <a href="https://wa.me/263781028643">0781028643</a> | EcoCash | © 2026 Web Developers</p></footer>
+
+<script>
+function showPage(page){
+document.getElementById('page-home').classList.remove('active');
+document.getElementById('page-services').classList.remove('active');
+document.getElementById('nav-home').classList.remove('active');
+document.getElementById('nav-services').classList.remove('active');
+document.getElementById('page-'+page).classList.add('active');
+document.getElementById('nav-'+page).classList.add('active');
+window.scrollTo(0,0);
+}
+function goFeedback(){
+showPage('home');
+setTimeout(function(){
+var el=document.getElementById('feedback');
+if(el){el.scrollIntoView({behavior:'smooth'});}
+},150);
+}
+function sendFeedback(e){
+e.preventDefault();
+var name=document.getElementById('fname').value;
+var biz=document.getElementById('fbiz').value;
+var stars=document.getElementById('fstars').value;
+var msg=document.getElementById('fmsg').value;
+var text="Hi Web Developers! My Feedback: Name: "+name+" | Business: "+biz+" | Rating: "+stars+" | Feedback: "+msg;
+window.open("https://wa.me/263781028643?text="+encodeURIComponent(text),"_blank");
+alert("Thank you "+name+"! Your feedback is opening in WhatsApp. Just press Send.");
+}
+</script>
+</body>
+</html>
