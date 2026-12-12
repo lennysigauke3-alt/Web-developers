@@ -89,7 +89,7 @@ const server = http.createServer((req, res) => {
 });
 
 // --- 3. START SERVER ---
-server.listen(3000, () => {
+server.listen(process.env.PORT || 3000, () => {
   console.log("MELTPROOF BACK-END RUNNING! Go to http://localhost:3000");
   console.log("Menu: http://localhost:3000/api/menu");
   console.log("Orders: http://localhost:3000/api/orders");
