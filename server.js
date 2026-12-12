@@ -57,6 +57,12 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
+  // --- SERVE AD.MP3 ---
+  if (req.url === '/ad.mp3') {
+    res.writeHead(200, { 'Content-Type': 'audio/mpeg' });
+    res.end(fs.readFileSync('ad.mp3'));
+    return;
+  }
 
   res.writeHead(404, {'Content-Type': 'application/json'});
   res.end(JSON.stringify({ error: 'Not found' }));
