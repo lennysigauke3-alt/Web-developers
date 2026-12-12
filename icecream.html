@@ -135,19 +135,21 @@ const status=document.getElementById('voiceStatus');
 const btn=document.getElementById('voiceBtn');
 audio.play().then(()=>{
 status.innerText="🔊 Playing... Beatrice Loves Meltproof!";
-btn.innerText="⏸️ Playing...";
-audio.onended=()=>{status.innerText="✅ Done! Come Taste Meltproof Today!"; btn.innerText="🔊 TAP TO HEAR WHY BEATRICE LOVES US!";};
-}).catch(()=>{
-status.innerText="🔊 Playing Advert...";
-window.speechSynthesis.cancel();
-const v=new SpeechSynthesisUtterance(AD_TEXT);
-v.rate=0.95; v.pitch=0.7; v.volume=1;
-const voices=window.speechSynthesis.getVoices();
-const maleVoice = voices.find(x=>x.name.toLowerCase().includes('daniel'))||voices.find(x=>x.name.toLowerCase().includes('david'))||voices.find(x=>x.name.toLowerCase().includes('guy'))||voices.find(x=>x.name.toLowerCase().includes('google us english'))||voices.find(x=>x.lang.startsWith('en'));
-if(maleVoice) v.voice=maleVoice;
-v.onend=()=>{status.innerText="✅ Done! Come Taste Meltproof Today!"; btn.innerText="🔊 TAP TO HEAR WHY BEATRICE LOVES US!";};
-window.speechSynthesis.speak(v);
-});
+const AD_TEXT = "Summer is coming. The heat is real. But Meltproof... doesn't melt. Real ice cream. Real flavour. Zero mess. Meltproof. Taste it before it melts... if it ever does.";
+
+function playRealAd(){
+  const audio = document.getElementById('realVoice');
+  // Try to play the real Adam ad.mp3 FIRST
+  audio.currentTime = 0;
+  audio.play().then(()=>{
+    document.getElementById('adStatus').textContent = '▶ Playing Meltproof Ad...';
+  }).catch(()=>{
+    // Only if ad.mp3 fails, use phone voice as backup
+    const v = new SpeechSynthesisUtterance(AD_TEXT);
+    v.rate = 1.0;
+    window.speechSynthesis.speak(v);
+    document.getElementById('adStatus').textContent = 'Playing backup voice...';
+  });
 }
 </script>
 </body>
