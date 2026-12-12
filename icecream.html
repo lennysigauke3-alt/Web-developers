@@ -151,5 +151,24 @@ function playRealAd(){
   });
 }
 </script>
+<style>
+@keyframes zoomSlow { from { transform: scale(1); } to { transform: scale(1.08); } }
+#mainPhoto { transition: opacity 0.6s; }
+</style>
+
+<script>
+let photos = [
+  "PASTE-PHOTO-1-LINK-HERE",
+  "PASTE-PHOTO-2-LINK-HERE",
+  "PASTE-PHOTO-3-LINK-HERE"
+];
+let i = 0;
+setInterval(() => {
+  i = (i + 1) % photos.length;
+  let p = document.getElementById('mainPhoto');
+  p.style.opacity = 0;
+  setTimeout(() => { p.src = photos[i]; p.style.opacity = 1; }, 600);
+}, 3000);
+</script>
 </body>
 </html>
