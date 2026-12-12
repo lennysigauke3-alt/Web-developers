@@ -57,6 +57,13 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
+  // --- SERVE WEBSITE ---
+  if (req.url === '/' || req.url === '/icecream.html') {
+    res.writeHead(200, { 'Content-Type': 'text/html' });
+    res.end(fs.readFileSync('icecream.html'));
+    return;
+  }
+
   // --- SERVE AD.MP3 ---
   if (req.url === '/ad.mp3') {
     res.writeHead(200, { 'Content-Type': 'audio/mpeg' });
