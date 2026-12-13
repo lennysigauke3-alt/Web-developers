@@ -1,0 +1,532 @@
+// PRIME HOLIDAY ACADEMY - FINAL BACKEND - SQLite + Express + JWT + PBKDF2 + Paynow
+// Platforms: E-learning.html (Main) + teacher.html (Teacher) + owner.html (Owner)
+// Run: npm install && npm start
+require('dotenv').config();
+const express = require('express');
+const cors = require('cors');
+const crypto = require('crypto');
+const jwt = require('jsonwebtoken');
+const fs = require('fs');
+const path = require('path');
+
+const app = express();
+app.use(cors({ origin: true, credentials: true }));
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true }));
+
+// ===== CONFIG - KEYS - SET =====
+const TEACHER_DOOR_KEY = process.env.TEACHER_DOOR_KEY || 'PHA-TEACH-2027-PRIME';
+const OWNER_ACCESS_KEY = process.env.OWNER_ACCESS_KEY || 'PHA-OWNER-2027-PRIME-99';
+const ADMIN_PIN = process.env.ADMIN_PIN || 'PHA-ADMIN-2027-77';
+const JWT_SECRET = process.env.JWT_SECRET || 'PHA-JWT-2027-SUPER-SECRET-CHANGE-ME-IN-PROD';
+const PAYNOW_ID = process.env.PAYNOW_ID || '';
+const PAYNOW_KEY = process.env.PAYNOW_KEY || '';
+const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:3000';
+const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:5500';
+const PORT = Number(process.env.PORT || 3000);
+
+// ===== DATABASE - SQLite - Auto-creates, never breaks =====
+let Database;
+try { Database = require('better-sqlite3'); } catch(e) { console.error('❌ Run: npm install better-sqlite3'); process.exit(1); }
+const dbPath = path.join(__dirname, 'database.db');
+const db = new Database(dbPath);
+db.pragma('journal_mode = WAL');
+db.pragma('foreign_keys = ON');
+
+// Create tables if not exist - SAFE, idempotent
+db.exec(`
+CREATE TABLE IF NOT EXISTS teachers (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  displayName TEXT,
+  bio TEXT DEFAULT '',
+  phone TEXT NOT NULL UNIQUE,
+  phoneNorm TEXT NOT NULL UNIQUE,
+  salt TEXT NOT NULL,
+  hash TEXT NOT NULL,
+  accessKey TEXT NOT NULL UNIQUE,
+  subjects TEXT NOT NULL DEFAULT '[]',
+  ecocash TEXT NOT NULL,
+  bank TEXT DEFAULT '',
+  qualification TEXT DEFAULT '',
+  rating REAL DEFAULT 5.0,
+  ratingCount INTEGER DEFAULT 0,
+  students INTEGER DEFAULT 0,
+  totalEarnings REAL DEFAULT 0,
+  approved INTEGER DEFAULT 1,
+  createdAt TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS owners (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  phone TEXT NOT NULL UNIQUE,
+  phoneNorm TEXT NOT NULL UNIQUE,
+  salt TEXT NOT NULL,
+  hash TEXT NOT NULL,
+  ecocash TEXT NOT NULL,
+  bank TEXT DEFAULT '',
+  staffCode TEXT,
+  secretKey TEXT,
+  totalEarnings REAL DEFAULT 0,
+  createdAt TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS users (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  phoneNorm TEXT NOT NULL,
+  salt TEXT NOT NULL,
+  hash TEXT NOT NULL,
+  role TEXT NOT NULL,
+  childName TEXT DEFAULT '',
+  childForm TEXT DEFAULT '',
+  createdAt TEXT NOT NULL,
+  UNIQUE(phoneNorm, role)
+);
+CREATE TABLE IF NOT EXISTS payments (
+  reference TEXT PRIMARY KEY,
+  parentId TEXT,
+  parentPhone TEXT,
+  parentName TEXT,
+  childName TEXT,
+  teacherId TEXT,
+  teacherName TEXT,
+  teacherAccessKey TEXT,
+  subjects TEXT NOT NULL,
+  total REAL NOT NULL,
+  teacherAmount REAL NOT NULL,
+  platformAmount REAL NOT NULL,
+  ecocashPhone TEXT,
+  status TEXT DEFAULT 'PENDING',
+  paynowPollUrl TEXT,
+  createdAt TEXT NOT NULL,
+  paidAt TEXT
+);
+CREATE TABLE IF NOT EXISTS chats (
+  id TEXT PRIMARY KEY,
+  room TEXT NOT NULL,
+  sender TEXT NOT NULL,
+  senderRole TEXT,
+  senderName TEXT,
+  text TEXT NOT NULL,
+  time TEXT NOT NULL,
+  ticks INTEGER DEFAULT 1
+);
+CREATE INDEX IF NOT EXISTS idx_chats_room ON chats(room);
+CREATE TABLE IF NOT EXISTS classrooms (
+  code TEXT PRIMARY KEY,
+  subject TEXT NOT NULL,
+  form TEXT,
+  topic TEXT,
+  teacherId TEXT,
+  teacherPhone TEXT,
+  teacherName TEXT,
+  status TEXT DEFAULT 'LIVE',
+  jitsiUrl TEXT,
+  createdAt TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS reports (
+  id TEXT PRIMARY KEY,
+  student TEXT NOT NULL,
+  subject TEXT NOT NULL,
+  mark TEXT,
+  attendance TEXT,
+  teacherId TEXT,
+  teacherName TEXT,
+  teacherPhone TEXT,
+  status TEXT DEFAULT 'PENDING',
+  createdAt TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS ai_logs (
+  id TEXT PRIMARY KEY,
+  question TEXT,
+  subject TEXT,
+  answer TEXT,
+  askerPhone TEXT,
+  createdAt TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS ratings (
+  id TEXT PRIMARY KEY,
+  teacherAccessKey TEXT NOT NULL,
+  parentPhone TEXT NOT NULL,
+  stars INTEGER NOT NULL,
+  comment TEXT DEFAULT '',
+  createdAt TEXT NOT NULL,
+  UNIQUE(teacherAccessKey, parentPhone)
+);
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT
+);
+`);
+
+// Seed settings if empty
+const getSetting = (k, def) => { const r = db.prepare('SELECT value FROM settings WHERE key=?').get(k); return r ? r.value : def; };
+const setSetting = (k, v) => db.prepare('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)').run(k, v);
+if (!getSetting('teacherDoorKey')) setSetting('teacherDoorKey', TEACHER_DOOR_KEY);
+if (!getSetting('ownerAccessKey')) setSetting('ownerAccessKey', OWNER_ACCESS_KEY);
+if (!getSetting('adminPin')) setSetting('adminPin', ADMIN_PIN);
+console.log('✅ Database ready:', dbPath);
+
+// ===== HELPERS - ALGORITHM: PBKDF2 100k =====
+function hashPassword(pw, salt) { return crypto.pbkdf2Sync(pw, salt, 100000, 32, 'sha256').toString('hex'); }
+function makeSalt() { return crypto.randomBytes(16).toString('hex'); }
+function makeId(prefix) { return prefix + '-' + Date.now() + '-' + Math.floor(1000 + Math.random() * 9000); }
+function normalizePhone(p) { return (p || '').replace(/\D/g, ''); }
+function makeToken(payload) { return jwt.sign(payload, JWT_SECRET, { expiresIn: '7d' }); }
+function checkPw(pw) {
+  if (!pw || pw.length < 8) return 'Password must be 8+ chars';
+  if (pw === '1234' || pw.toLowerCase() === 'password') return 'Password too common - 1234 not allowed';
+  if (!/[A-Z]/.test(pw)) return 'Need 1 Capital letter, e.g. Teach1234';
+  if (!/[0-9]/.test(pw)) return 'Need 1 Number';
+  if (!/[a-z]/.test(pw)) return 'Need 1 Small letter';
+  return null;
+}
+function generateAccessKey(name) {
+  const clean = (name || 'TEACH').trim().toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5) || 'TEACH';
+  let num = Math.floor(1000 + Math.random() * 9000);
+  let key = `PHA-T-${clean}-${num}`;
+  while (db.prepare('SELECT id FROM teachers WHERE accessKey=?').get(key)) { num = Math.floor(1000 + Math.random() * 9000); key = `PHA-T-${clean}-${num}`; }
+  return key;
+}
+function safeTeacher(t) {
+  if (!t) return null;
+  return { id: t.id, name: t.name, displayName: t.displayName || t.name, bio: t.bio || '', subjects: JSON.parse(t.subjects || '[]'), qualification: t.qualification || '', rating: t.rating, ratingCount: t.ratingCount, students: t.students, accessKey: t.accessKey, ecocashMasked: (t.ecocash || '').slice(0, 6) + '****' + (t.ecocash || '').slice(-2), totalEarnings: t.totalEarnings, createdAt: t.createdAt };
+}
+function auth(req, res, next) {
+  const token = (req.headers.authorization || '').replace('Bearer ', '');
+  if (!token) return res.status(401).json({ success: false, message: 'No token - Login first' });
+  try { req.user = jwt.verify(token, JWT_SECRET); next(); } catch(e) { return res.status(401).json({ success: false, message: 'Invalid / expired token - Login again' }); }
+}
+function requireRole(role) { return (req, res, next) => { if (!req.user || req.user.role !== role) return res.status(403).json({ success: false, message: 'Only ' + role + ' allowed' }); next(); }; }
+const asyncHandler = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+
+// Global error handler - system never crashes on bad input
+app.use((err, req, res, next) => { console.error(err); res.status(500).json({ success: false, message: 'Server error: ' + err.message }); });
+
+// ===== HEALTH =====
+app.get('/', (req, res) => res.json({ success: true, message: 'PRIME HOLIDAY ACADEMY Backend Live', db: 'SQLite - database.db', teacherDoorKeySet: true, ownerKeySet: true, time: new Date().toISOString() }));
+app.get('/api/health', (req, res) => res.json({ success: true, teachers: db.prepare('SELECT COUNT(*) c FROM teachers').get().c, owners: db.prepare('SELECT COUNT(*) c FROM owners').get().c, payments: db.prepare('SELECT COUNT(*) c FROM payments').get().c }));
+
+// ===== TEACHER: REGISTER - CREATES ACCESS KEY =====
+app.post('/api/teacher/register', asyncHandler(async (req, res) => {
+  const { name, phone, password, staffCode, subjects, ecocash, qualification, displayName, bio, bank } = req.body || {};
+  if (!name || !phone || !password) return res.status(400).json({ success: false, message: 'Name, Phone, Password required' });
+  if (staffCode !== getSetting('teacherDoorKey', TEACHER_DOOR_KEY)) return res.status(403).json({ success: false, message: 'Wrong Door Key! Use PHA-TEACH-2027-PRIME - Ask Owner' });
+  const pwErr = checkPw(password); if (pwErr) return res.status(400).json({ success: false, message: pwErr });
+  if (!subjects || !Array.isArray(subjects) || !subjects.length) return res.status(400).json({ success: false, message: 'Pick at least 1 subject' });
+  if (!ecocash) return res.status(400).json({ success: false, message: 'EcoCash required - Where $5 goes' });
+  const norm = normalizePhone(phone);
+  if (db.prepare('SELECT id FROM teachers WHERE phoneNorm=?').get(norm)) return res.status(400).json({ success: false, message: 'This phone already registered as teacher. Login instead.' });
+  const salt = makeSalt(); const hash = hashPassword(password, salt);
+  const accessKey = generateAccessKey(name);
+  const id = makeId('T');
+  db.prepare(`INSERT INTO teachers (id,name,displayName,bio,phone,phoneNorm,salt,hash,accessKey,subjects,ecocash,bank,qualification,rating,createdAt) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+    .run(id, name.trim(), displayName || name.trim(), bio || '', phone.trim(), norm, salt, hash, accessKey, JSON.stringify(subjects), ecocash.trim(), bank || '', qualification || '', 5.0, new Date().toISOString());
+  const token = makeToken({ id, phone, role: 'Teacher', subjects, accessKey });
+  res.json({ success: true, message: 'Teacher registered. Access Key created.', teacher: { id, name, displayName: displayName || name, accessKey, subjects, ecocash, rating: 5.0 }, token });
+}));
+
+// ===== TEACHER: LOGIN - ACCESS KEY + PHONE + PASSWORD MUST ALL MATCH =====
+app.post('/api/teacher/login', asyncHandler(async (req, res) => {
+  const { phone, password, accessKey } = req.body || {};
+  if (!phone || !password || !accessKey) return res.status(400).json({ success: false, message: 'Phone + Password + Access Key required' });
+  const t = db.prepare('SELECT * FROM teachers WHERE phoneNorm=?').get(normalizePhone(phone));
+  if (!t) return res.status(404).json({ success: false, message: 'No teacher with this phone. Register first on teacher platform.' });
+  if (t.accessKey !== accessKey) return res.status(403).json({ success: false, message: 'Wrong Teacher Access Key! This key belongs to someone else. Your key is on teacher platform.' });
+  if (hashPassword(password, t.salt) !== t.hash) return res.status(401).json({ success: false, message: 'Wrong Password. Case-sensitive. Caps matter.' });
+  const token = makeToken({ id: t.id, phone: t.phone, role: 'Teacher', subjects: JSON.parse(t.subjects), accessKey: t.accessKey });
+  res.json({ success: true, teacher: { id: t.id, name: t.name, displayName: t.displayName, accessKey: t.accessKey, subjects: JSON.parse(t.subjects), ecocash: t.ecocash, totalEarnings: t.totalEarnings }, token });
+}));
+
+// ===== TEACHER: PUBLIC DIRECTORY - Parent sees name + subjects, NOT secrets =====
+app.get('/api/teachers-public', (req, res) => {
+  const rows = db.prepare('SELECT * FROM teachers WHERE approved=1 ORDER BY rating DESC, name ASC').all();
+  res.json({ success: true, teachers: rows.map(safeTeacher) });
+});
+app.get('/api/teacher/:accessKey', (req, res) => {
+  const t = db.prepare('SELECT * FROM teachers WHERE accessKey=?').get(req.params.accessKey);
+  if (!t) return res.status(404).json({ success: false, message: 'Teacher not found' });
+  res.json({ success: true, teacher: safeTeacher(t) });
+});
+
+// ===== OWNER: REGISTER / LOGIN =====
+app.post('/api/owner/register', asyncHandler(async (req, res) => {
+  const { name, phone, password, ecocash, bank, staffCode, secretKey } = req.body || {};
+  if (!name || !phone || !password) return res.status(400).json({ success: false, message: 'Name, Phone, Password required' });
+  if (secretKey !== getSetting('ownerAccessKey', OWNER_ACCESS_KEY)) return res.status(403).json({ success: false, message: 'Wrong Owner Access Key' });
+  const pwErr = checkPw(password); if (pwErr) return res.status(400).json({ success: false, message: pwErr });
+  if (!ecocash) return res.status(400).json({ success: false, message: 'EcoCash required - Where $2 goes' });
+  if (db.prepare('SELECT COUNT(*) c FROM owners').get().c > 0) return res.status(400).json({ success: false, message: 'Owner already exists. Login.' });
+  const salt = makeSalt(); const hash = hashPassword(password, salt);
+  const id = makeId('O');
+  db.prepare('INSERT INTO owners (id,name,phone,phoneNorm,salt,hash,ecocash,bank,staffCode,secretKey,createdAt) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+    .run(id, name.trim(), phone.trim(), normalizePhone(phone), salt, hash, ecocash.trim(), bank || '', staffCode || TEACHER_DOOR_KEY, OWNER_ACCESS_KEY, new Date().toISOString());
+  if (staffCode) setSetting('teacherDoorKey', staffCode);
+  const token = makeToken({ id, phone, role: 'Owner' });
+  res.json({ success: true, owner: { name, phone, ecocash }, token });
+}));
+app.post('/api/owner/login', asyncHandler(async (req, res) => {
+  const { phone, password, key } = req.body || {};
+  if (key !== getSetting('ownerAccessKey', OWNER_ACCESS_KEY)) return res.status(403).json({ success: false, message: 'Wrong Owner Access Key' });
+  const o = db.prepare('SELECT * FROM owners WHERE phoneNorm=?').get(normalizePhone(phone));
+  if (!o) return res.status(404).json({ success: false, message: 'No owner. Register first.' });
+  if (hashPassword(password, o.salt) !== o.hash) return res.status(401).json({ success: false, message: 'Wrong Password' });
+  const token = makeToken({ id: o.id, phone: o.phone, role: 'Owner' });
+  res.json({ success: true, owner: { name: o.name, phone: o.phone, ecocash: o.ecocash, staffCode: o.staffCode }, token });
+}));
+app.post('/api/owner/update-ecocash', auth, requireRole('Owner'), (req, res) => {
+  const { ecocash, adminPin } = req.body || {};
+  if (adminPin !== getSetting('adminPin', ADMIN_PIN)) return res.status(403).json({ success: false, message: 'Wrong Admin PIN' });
+  if (!ecocash) return res.status(400).json({ success: false, message: 'Enter new EcoCash' });
+  db.prepare('UPDATE owners SET ecocash=? WHERE id=?').run(ecocash, req.user.id);
+  res.json({ success: true, message: 'EcoCash updated. Future $2 goes to ' + ecocash });
+});
+app.post('/api/owner/update-door-key', auth, requireRole('Owner'), (req, res) => {
+  const { staffCode, adminPin } = req.body || {};
+  if (adminPin !== getSetting('adminPin', ADMIN_PIN)) return res.status(403).json({ success: false, message: 'Wrong Admin PIN' });
+  setSetting('teacherDoorKey', staffCode);
+  db.prepare('UPDATE owners SET staffCode=? WHERE id=?').run(staffCode, req.user.id);
+  res.json({ success: true, message: 'Teacher Door Key updated to ' + staffCode + ' - Tell teachers!' });
+});
+app.post('/api/owner/update-access-key', auth, requireRole('Owner'), (req, res) => {
+  const { secretKey, adminPin } = req.body || {};
+  if (adminPin !== getSetting('adminPin', ADMIN_PIN)) return res.status(403).json({ success: false, message: 'Wrong Admin PIN' });
+  setSetting('ownerAccessKey', secretKey);
+  res.json({ success: true, message: 'Owner Access Key updated. Next login use: ' + secretKey });
+});
+
+// ===== GENERAL AUTH: STUDENT / PARENT =====
+app.post('/api/auth/register', asyncHandler(async (req, res) => {
+  const { name, phone, password, role, childName, childForm } = req.body || {};
+  if (!['Student', 'Parent'].includes(role)) return res.status(400).json({ success: false, message: 'Role must be Student or Parent' });
+  const pwErr = checkPw(password); if (pwErr) return res.status(400).json({ success: false, message: pwErr });
+  const norm = normalizePhone(phone);
+  if (db.prepare('SELECT id FROM users WHERE phoneNorm=? AND role=?').get(norm, role)) return res.status(400).json({ success: false, message: 'Already registered as ' + role + '. Login.' });
+  const salt = makeSalt(); const hash = hashPassword(password, salt);
+  const id = makeId('U');
+  db.prepare('INSERT INTO users (id,name,phone,phoneNorm,salt,hash,role,childName,childForm,createdAt) VALUES (?,?,?,?,?,?,?,?,?,?)')
+    .run(id, name.trim(), phone.trim(), norm, salt, hash, role, childName || '', childForm || '', new Date().toISOString());
+  const token = makeToken({ id, phone, role });
+  res.json({ success: true, user: { name, phone, role }, token });
+}));
+app.post('/api/auth/login', asyncHandler(async (req, res) => {
+  const { phone, password, role } = req.body || {};
+  const u = db.prepare('SELECT * FROM users WHERE phoneNorm=? AND role=?').get(normalizePhone(phone), role);
+  if (!u) return res.status(404).json({ success: false, message: 'No ' + role + ' with this phone' });
+  if (hashPassword(password, u.salt) !== u.hash) return res.status(401).json({ success: false, message: 'Wrong Password' });
+  const token = makeToken({ id: u.id, phone: u.phone, role: u.role });
+  res.json({ success: true, user: { name: u.name, phone: u.phone, role: u.role }, token });
+}));
+
+// ===== PAYMENT: SECURE - NO FAKE RECEIPT - PENDING UNTIL PAYNOW CONFIRMS =====
+app.post('/api/pay', auth, requireRole('Parent'), asyncHandler(async (req, res) => {
+  const { subjects, ecocashPhone, teacherId, teacherName, childName } = req.body || {};
+  if (!subjects || !Array.isArray(subjects) || !subjects.length) return res.status(400).json({ success: false, message: 'Pick at least 1 subject' });
+  if (!teacherId) return res.status(400).json({ success: false, message: 'Choose a teacher first! Who are you paying?' });
+  const teacher = db.prepare('SELECT * FROM teachers WHERE accessKey=?').get(teacherId);
+  if (!teacher) return res.status(404).json({ success: false, message: 'Teacher not found. Choose teacher from directory.' });
+  const tSubjects = JSON.parse(teacher.subjects || '[]');
+  const invalid = subjects.filter(s => !tSubjects.includes(s));
+  if (invalid.length) return res.status(400).json({ success: false, message: teacher.name + ' does NOT teach ' + invalid.join(', ') + '. He teaches: ' + tSubjects.join(', ') });
+  const total = subjects.length * 7;
+  const teacherAmount = subjects.length * 5;
+  const platformAmount = subjects.length * 2;
+  const reference = 'PHA-' + Date.now() + '-' + Math.floor(1000 + Math.random() * 9000);
+  // Duplicate guard: same parent + same teacher + same subjects + PAID in last 5 mins
+  const dup = db.prepare(`SELECT * FROM payments WHERE parentPhone=? AND teacherAccessKey=? AND subjects=? AND status='PAID' AND createdAt > datetime('now','-5 minutes')`).get(req.user.phone, teacherId, JSON.stringify(subjects));
+  if (dup) return res.status(400).json({ success: false, message: 'Duplicate blocked. You already paid for these subjects to this teacher.', reference: dup.reference });
+  db.prepare(`INSERT INTO payments (reference,parentId,parentPhone,parentName,childName,teacherId,teacherName,teacherAccessKey,subjects,total,teacherAmount,platformAmount,ecocashPhone,status,createdAt) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+    .run(reference, req.user.id, req.user.phone, req.user.name || '', childName || 'Child', teacher.id, teacher.name, teacher.accessKey, JSON.stringify(subjects), total, teacherAmount, platformAmount, ecocashPhone || '', 'PENDING', new Date().toISOString());
+  // If Paynow NOT configured - HONEST TEST MODE - No money taken, No fake PAID
+  if (!PAYNOW_ID || !PAYNOW_KEY) {
+    return res.json({ success: true, reference, status: 'PENDING', message: 'TEST MODE - Paynow not connected. No money taken. No receipt. Connect Paynow to enable real payments.', teacherName: teacher.name, total });
+  }
+  try {
+    const Paynow = require('paynow');
+    const paynow = new Paynow(PAYNOW_ID, PAYNOW_KEY);
+    paynow.resultUrl = BACKEND_URL + '/api/paynow-result';
+    paynow.returnUrl = FRONTEND_URL + '/payment-success';
+    const payment = paynow.createPayment(reference, ecocashPhone);
+    payment.add('Holiday Academy - ' + subjects.join(', ') + ' - Teacher: ' + teacher.name, total);
+    const response = await paynow.sendMobile(payment, ecocashPhone, 'ecocash');
+    if (response.success) {
+      db.prepare('UPDATE payments SET paynowPollUrl=? WHERE reference=?').run(response.pollUrl || '', reference);
+      return res.json({ success: true, reference, status: 'PENDING', pollUrl: response.pollUrl, message: 'EcoCash prompt sent to ' + ecocashPhone + ' for ' + teacher.name + '. Enter PIN.' });
+    }
+    db.prepare(`UPDATE payments SET status='FAILED' WHERE reference=?`).run(reference);
+    return res.status(400).json({ success: false, message: 'Paynow failed: ' + (response.error || 'Unknown'), reference });
+  } catch (e) {
+    console.error(e);
+    return res.status(500).json({ success: false, message: 'Payment error: ' + e.message + ' - No money taken.', reference });
+  }
+}));
+
+// Paynow callback - ONLY place where PENDING -> PAID happens
+app.post('/api/paynow-result', express.urlencoded({ extended: false }), (req, res) => {
+  try {
+    const { reference, status } = req.body || {};
+    const pay = db.prepare('SELECT * FROM payments WHERE reference=?').get(reference);
+    if (!pay) return res.status(404).send('Not found');
+    if (status === 'Paid' || status === 'PAID') {
+      if (pay.status !== 'PAID') {
+        db.prepare(`UPDATE payments SET status='PAID', paidAt=? WHERE reference=?`).run(new Date().toISOString(), reference);
+        // Auto-split accounting
+        db.prepare('UPDATE owners SET totalEarnings = totalEarnings + ? WHERE id=(SELECT id FROM owners LIMIT 1)').run(pay.platformAmount);
+        db.prepare('UPDATE teachers SET totalEarnings = totalEarnings + ?, students = students + 1 WHERE accessKey=?').run(pay.teacherAmount, pay.teacherAccessKey);
+        console.log(`✅ PAID ${reference} - $${pay.total} - Teacher $${pay.teacherAmount} to ${pay.teacherName} - Owner $${pay.platformAmount}`);
+      }
+    } else if (status === 'Failed' || status === 'Cancelled' || status === 'FAILED' || status === 'CANCELLED') {
+      db.prepare(`UPDATE payments SET status=? WHERE reference=?`).run(String(status).toUpperCase(), reference);
+    }
+    res.send('OK');
+  } catch (e) { console.error(e); res.status(500).send('Error'); }
+});
+
+app.get('/api/payment-status/:ref', (req, res) => {
+  const pay = db.prepare('SELECT * FROM payments WHERE reference=?').get(req.params.ref);
+  if (!pay) return res.status(404).json({ success: false, message: 'Not found' });
+  res.json({ success: true, reference: pay.reference, status: pay.status, total: pay.total, teacherAmount: pay.teacherAmount, platformAmount: pay.platformAmount, subjects: JSON.parse(pay.subjects || '[]'), teacherName: pay.teacherName });
+});
+
+// ===== CHAT - WhatsApp-style - Ours =====
+app.post('/api/chat/send', auth, (req, res) => {
+  const { room, text } = req.body || {};
+  if (!room || !text || !String(text).trim()) return res.status(400).json({ success: false, message: 'Empty message' });
+  if (String(text).length > 1000) return res.status(400).json({ success: false, message: 'Message too long - Max 1000 chars' });
+  const id = makeId('M');
+  const msg = { id, room, sender: req.user.phone, senderRole: req.user.role, senderName: req.user.name || req.user.phone, text: String(text).trim(), time: new Date().toISOString(), ticks: 1 };
+  db.prepare('INSERT INTO chats (id,room,sender,senderRole,senderName,text,time,ticks) VALUES (?,?,?,?,?,?,?,?)').run(id, room, msg.sender, msg.senderRole, msg.senderName, msg.text, msg.time, 1);
+  setTimeout(() => { try { db.prepare('UPDATE chats SET ticks=2 WHERE id=?').run(id); } catch(e){} }, 1000);
+  res.json({ success: true, message: msg });
+});
+app.get('/api/chat/:room', auth, (req, res) => {
+  const rows = db.prepare('SELECT * FROM chats WHERE room=? ORDER BY time ASC LIMIT 200').all(req.params.room);
+  res.json({ success: true, messages: rows });
+});
+
+// ===== CLASSROOM =====
+app.post('/api/classroom/create', auth, requireRole('Teacher'), (req, res) => {
+  const { subject, form, topic } = req.body || {};
+  const teacher = db.prepare('SELECT * FROM teachers WHERE id=?').get(req.user.id);
+  if (!teacher) return res.status(404).json({ success: false, message: 'Teacher not found' });
+  const tSubjects = JSON.parse(teacher.subjects || '[]');
+  if (!tSubjects.includes(subject)) return res.status(403).json({ success: false, message: 'You did not register for ' + subject + '. Your subjects: ' + tSubjects.join(', ') });
+  const code = 'PHA-' + subject.toUpperCase().replace(/[^A-Z0-9]/g, '') + '-' + String(form || 'Form 1').replace(' ', '') + '-' + Date.now().toString().slice(-4);
+  db.prepare('INSERT INTO classrooms (code,subject,form,topic,teacherId,teacherPhone,teacherName,status,jitsiUrl,createdAt) VALUES (?,?,?,?,?,?,?,?,?,?)')
+    .run(code, subject, form || 'Form 1', topic || '', teacher.id, teacher.phone, teacher.name, 'LIVE', 'https://meet.jit.si/' + code, new Date().toISOString());
+  res.json({ success: true, classroom: { code, subject, form, topic, teacherName: teacher.name, jitsiUrl: 'https://meet.jit.si/' + code }, videoNote: 'Video: Jitsi (external, free). Text: Ours, WhatsApp-style. If Jitsi fails, text still works.' });
+});
+app.get('/api/classroom/live', (req, res) => {
+  const rows = db.prepare(`SELECT * FROM classrooms WHERE status='LIVE' ORDER BY createdAt DESC`).all();
+  res.json({ success: true, classrooms: rows });
+});
+app.post('/api/classroom/end', auth, requireRole('Teacher'), (req, res) => {
+  const { code } = req.body || {};
+  const cls = db.prepare('SELECT * FROM classrooms WHERE code=? AND teacherId=?').get(code, req.user.id);
+  if (!cls) return res.status(403).json({ success: false, message: 'Not your classroom' });
+  db.prepare(`UPDATE classrooms SET status='ENDED' WHERE code=?`).run(code);
+  res.json({ success: true, message: 'Lesson ended' });
+});
+
+// ===== REPORTS =====
+app.post('/api/reports', auth, requireRole('Teacher'), (req, res) => {
+  const { student, subject, mark, attendance } = req.body || {};
+  if (!student || !subject) return res.status(400).json({ success: false, message: 'Student + Subject required' });
+  const teacher = db.prepare('SELECT * FROM teachers WHERE id=?').get(req.user.id);
+  const id = makeId('R');
+  db.prepare('INSERT INTO reports (id,student,subject,mark,attendance,teacherId,teacherName,teacherPhone,status,createdAt) VALUES (?,?,?,?,?,?,?,?,?,?)')
+    .run(id, student, subject, mark || '', attendance || '', teacher.id, teacher.name, teacher.phone, 'PENDING', new Date().toISOString());
+  res.json({ success: true, report: { id, student, subject, mark, attendance, status: 'PENDING' } });
+});
+app.post('/api/reports/:id/approve', auth, requireRole('Teacher'), (req, res) => {
+  const rep = db.prepare('SELECT * FROM reports WHERE id=?').get(req.params.id);
+  if (!rep) return res.status(404).json({ success: false, message: 'Report not found' });
+  if (rep.teacherId !== req.user.id) return res.status(403).json({ success: false, message: 'Not your report' });
+  db.prepare(`UPDATE reports SET status='APPROVED' WHERE id=?`).run(req.params.id);
+  res.json({ success: true, message: 'Approved! Sent to Parent' });
+});
+app.get('/api/reports', auth, (req, res) => {
+  if (req.user.role === 'Teacher') return res.json({ success: true, reports: db.prepare('SELECT * FROM reports WHERE teacherId=? ORDER BY createdAt DESC').all(req.user.id) });
+  res.json({ success: true, reports: db.prepare(`SELECT * FROM reports WHERE status='APPROVED' ORDER BY createdAt DESC`).all() });
+});
+
+// ===== RATING - Parent rates teacher =====
+app.post('/api/rate', auth, requireRole('Parent'), (req, res) => {
+  const { teacherAccessKey, stars, comment } = req.body || {};
+  if (!teacherAccessKey || !stars || stars < 1 || stars > 5) return res.status(400).json({ success: false, message: 'Stars 1-5 required' });
+  const teacher = db.prepare('SELECT * FROM teachers WHERE accessKey=?').get(teacherAccessKey);
+  if (!teacher) return res.status(404).json({ success: false, message: 'Teacher not found' });
+  const id = makeId('RT');
+  db.prepare('INSERT OR REPLACE INTO ratings (id,teacherAccessKey,parentPhone,stars,comment,createdAt) VALUES (?,?,?,?,?,?)').run(id, teacherAccessKey, req.user.phone, stars, comment || '', new Date().toISOString());
+  const avg = db.prepare('SELECT AVG(stars) avg, COUNT(*) cnt FROM ratings WHERE teacherAccessKey=?').get(teacherAccessKey);
+  db.prepare('UPDATE teachers SET rating=?, ratingCount=? WHERE accessKey=?').run(Math.round(avg.avg * 10) / 10, avg.cnt, teacherAccessKey);
+  res.json({ success: true, message: 'Rated ' + teacher.name + ' ' + stars + ' stars!', newRating: Math.round(avg.avg * 10) / 10 });
+});
+
+// ===== PRIME AI - Embedded - No ChatGPT needed =====
+const PRIME_AI_DB = {
+  Maths: { quadratic: 'Quadratic: x = (-b ± √(b²-4ac)) / 2a. Example: x²+5x+6=0 → (x+2)(x+3)=0 → x=-2 or -3. Always show working.', algebra: 'Algebra: Do same to both sides. x+2=5 → x=5-2=3. Check by putting back.', fraction: 'Fraction: Common denominator. 1/2 + 1/3 = 3/6 + 2/6 = 5/6.', default: 'Maths tip: 1) What is given? 2) What is asked? 3) What formula? Write formula first, then numbers, then answer with units.' },
+  Physics: { force: 'Force = Mass × Acceleration. F=ma. Example: 2kg × 3m/s² = 6N.', speed: 'Speed = Distance / Time. v = d/t. Units: m/s.', default: 'Physics tip: Write formula, substitute numbers, answer with units. Draw diagram.' },
+  English: { essay: 'Essay: Introduction (3 lines) → Body (3 paragraphs) → Conclusion (2 lines). Use: Firstly, Moreover, Finally.', default: 'English tip: Read question twice. Underline key words. Plan before writing.' },
+  Chemistry: { default: 'Chemistry: Balance first. Acid + Base → Salt + Water.' },
+  Biology: { default: 'Biology: Photosynthesis: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂.' },
+  Accounting: { default: 'Accounting: Assets = Liabilities + Capital. Debit=Left, Credit=Right.' }
+};
+function primeAIAnswer(question, subject) {
+  const q = String(question || '').toLowerCase();
+  const s = PRIME_AI_DB[subject] || PRIME_AI_DB['Maths'];
+  for (const k in s) { if (k !== 'default' && q.includes(k)) return s[k]; }
+  for (const subj in PRIME_AI_DB) { for (const k2 in PRIME_AI_DB[subj]) { if (k2 !== 'default' && q.includes(k2)) return PRIME_AI_DB[subj][k2]; } }
+  return s.default || 'Break it: 1) Given? 2) Asked? 3) Method? Try, then ask teacher in live class.';
+}
+app.post('/api/ai/ask', auth, (req, res) => {
+  const { question, subject } = req.body || {};
+  if (!question) return res.status(400).json({ success: false, message: 'Question required' });
+  const answer = primeAIAnswer(question, subject || 'Maths');
+  try { db.prepare('INSERT INTO ai_logs (id,question,subject,answer,askerPhone,createdAt) VALUES (?,?,?,?,?,?)').run(makeId('AI'), question, subject || 'Maths', answer, req.user.phone, new Date().toISOString()); } catch(e){}
+  res.json({ success: true, answer, source: 'Prime AI Embedded - Syllabus + Teacher Notes', subject: subject || 'Maths' });
+});
+
+// ===== OWNER DASHBOARD =====
+app.get('/api/payments', auth, requireRole('Owner'), (req, res) => {
+  const rows = db.prepare('SELECT * FROM payments ORDER BY createdAt DESC').all();
+  res.json(rows.map(r => ({ ...r, subjects: JSON.parse(r.subjects || '[]') })));
+});
+app.get('/api/users', auth, requireRole('Owner'), (req, res) => {
+  const teachers = db.prepare('SELECT name,phone,accessKey,subjects FROM teachers').all().map(t => ({ name: t.name, phone: t.phone, role: 'Teacher', subjects: JSON.parse(t.subjects || '[]'), accessKey: t.accessKey }));
+  const us = db.prepare('SELECT name,phone,role FROM users').all();
+  const os = db.prepare('SELECT name,phone FROM owners').all().map(o => ({ ...o, role: 'Owner' }));
+  res.json([...teachers, ...us, ...os]);
+});
+app.get('/api/owner/earnings', auth, requireRole('Owner'), (req, res) => {
+  const paid = db.prepare(`SELECT * FROM payments WHERE status='PAID'`).all();
+  res.json({ success: true, totalCollected: paid.reduce((a, p) => a + p.total, 0), ownerEarnings: paid.reduce((a, p) => a + p.platformAmount, 0), teacherEarnings: paid.reduce((a, p) => a + p.teacherAmount, 0), payments: paid.map(p => ({ ...p, subjects: JSON.parse(p.subjects || '[]') })) });
+});
+app.get('/api/owner/teachers', auth, requireRole('Owner'), (req, res) => {
+  const rows = db.prepare('SELECT * FROM teachers ORDER BY createdAt DESC').all();
+  res.json({ success: true, teachers: rows.map(t => ({ ...safeTeacher(t), ecocash: t.ecocash, phone: t.phone })) });
+});
+app.post('/api/owner/delete-teacher', auth, requireRole('Owner'), (req, res) => {
+  const { accessKey, adminPin } = req.body || {};
+  if (adminPin !== getSetting('adminPin', ADMIN_PIN)) return res.status(403).json({ success: false, message: 'Wrong Admin PIN' });
+  const r = db.prepare('DELETE FROM teachers WHERE accessKey=?').run(accessKey);
+  if (r.changes === 0) return res.status(404).json({ success: false, message: 'Teacher not found' });
+  res.json({ success: true, message: 'Teacher deleted: ' + accessKey });
+});
+
+// ===== 404 + ERROR =====
+app.use((req, res) => res.status(404).json({ success: false, message: 'Route not found: ' + req.method + ' ' + req.path }));
+app.use((err, req, res, next) => { console.error('❌', err); res.status(500).json({ success: false, message: 'Server error - Try again. ' + err.message }); });
+
+// ===== START =====
+const server = app.listen(PORT, () => {
+  console.log('✅ PRIME HOLIDAY ACADEMY Backend LIVE on port ' + PORT);
+  console.log('   Health: http://localhost:' + PORT + '/');
+  console.log('   DB: ' + dbPath);
+  console.log('   Teacher Door Key: ' + getSetting('teacherDoorKey', TEACHER_DOOR_KEY));
+  console.log('   Owner Access Key: ' + getSetting('ownerAccessKey', OWNER_ACCESS_KEY));
+  console.log('   Paynow: ' + (PAYNOW_ID ? 'Connected' : 'TEST MODE - No money taken until Paynow connected'));
+});
+process.on('SIGTERM', () => { server.close(() => { db.close(); process.exit(0); }); });
+process.on('SIGINT', () => { server.close(() => { db.close(); process.exit(0); }); });
