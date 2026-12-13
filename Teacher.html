@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TEACHER REGISTRATION — PRIME HOLIDAY ACADEMY</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter','Segoe UI',sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:linear-gradient(180deg,#020617,#050A24);color:#fff;min-height:100vh}
+.header{max-width:900px;margin:auto;padding:18px;display:flex;justify-content:space-between;align-items:center}
+.header b{font-size:19px;background:linear-gradient(90deg,#00F0FF,#A855F7,#FF2E9A);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.header small{color:#94A3B8;display:block;font-size:11px}
+.pill{border:1px solid #00F0FF;border-radius:999px;padding:7px 12px;font-size:11px;color:#00F0FF}
+.wrap{max-width:900px;margin:auto;padding:16px}
+.card{background:linear-gradient(135deg,rgba(0,240,255,.08),rgba(168,85,247,.08));border:1px solid rgba(0,240,255,.35);border-radius:22px;padding:24px;margin-top:14px}
+.card h3{font-size:19px}.card p.sub{color:#94A3B8;font-size:13px;margin-top:6px}
+label{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#00F0FF;display:block;margin:14px 0 6px}
+input,select,textarea{width:100%;padding:14px;border-radius:12px;border:1px solid rgba(0,240,255,.3);background:rgba(2,6,23,.7);color:#fff;font-size:16px;outline:none}input:focus,textarea:focus{border-color:#00F0FF}input::placeholder,textarea::placeholder{color:#64748B}
+.btn{width:100%;padding:14px;background:linear-gradient(90deg,#00F0FF,#A855F7,#FF2E9A);color:#fff;border:none;border-radius:12px;font-weight:900;font-size:15px;cursor:pointer;margin-top:14px}
+.btn-sec{width:100%;padding:12px;background:rgba(255,255,255,.05);border:1px solid rgba(0,240,255,.3);color:#fff;border-radius:12px;cursor:pointer;margin-top:10px;font-weight:700}
+.hidden{display:none}
+.key-big{background:#020617;border:2px dashed #00FF88;border-radius:14px;padding:18px;text-align:center;margin-top:14px}
+.key-big b{font-size:24px;color:#00FF88;letter-spacing:1px}
+.subj-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(2,6,23,.6);border:1px solid rgba(0,240,255,.3);border-radius:12px;padding:12px;max-height:240px;overflow-y:auto}
+.subj-grid label{margin:0;text-transform:none;letter-spacing:0;font-size:13px}
+.subj-grid input{width:auto}
+.cat{color:#00F0FF;font-size:11px;font-weight:800;margin-top:10px}
+</style></head><body>
+<div class="header"><div><b>◈ PRIME HOLIDAY ACADEMY</b><small>TEACHER REGISTRATION • NEW PLATFORM</small></div><div class="pill">TEACHER ONLY</div></div>
+
+<!-- REGISTER -->
+<div id="registerPage" class="wrap"><div class="card">
+<h3>👨‍🏫 New Teacher Registration — Do This ONCE</h3>
+<p class="sub">Register once here. System will CREATE your personal Teacher Access Key. You will use that key to enter the main file. No one else can use your key.</p>
+<form id="teacherRegForm">
+<label>1. Full Name *</label><input id="tName" placeholder="e.g. Mr Moyo" required>
+<label>2. Display Name On Platform * — Parents Will See This</label><input id="tDisplayName" placeholder="e.g. Mr Moyo — Maths Star" required>
+<label>3. Phone Number *</label><input id="tPhone" value="+263 " required>
+<label>4. Platform Password * — You Create This (NOT Phone Password)</label><input id="tPass" type="password" placeholder="e.g. Teach1234" required><p id="passMeter" style="font-size:12px;text-align:center;margin-top:6px"></p>
+<label>5. Teacher Door Key * — Shared Key From Owner</label><input id="tDoor" placeholder="PHA-TEACH-2027-PRIME" required>
+<p style="font-size:11px;color:#94A3B8">Door Key (same for all teachers): <b style="color:#fff">PHA-TEACH-2027-PRIME</b> — Ask Owner for it.</p>
+<label>6. Subjects You Teach * — Pick As Many As You Want — 20 Subjects</label>
+<p style="font-size:12px;color:#94A3B8"><b id="teacherCount" style="color:#00F0FF">0 selected</b> — Tap to select.</p>
+<div class="subj-grid">
+<div class="cat">SCIENCES</div><div></div>
+<label><input type="checkbox" name="teacherSubject" value="Maths"> Maths</label>
+<label><input type="checkbox" name="teacherSubject" value="English"> English</label>
+<label><input type="checkbox" name="teacherSubject" value="Physics"> Physics</label>
+<label><input type="checkbox" name="teacherSubject" value="Chemistry"> Chemistry</label>
+<label><input type="checkbox" name="teacherSubject" value="Biology"> Biology</label>
+<label><input type="checkbox" name="teacherSubject" value="Combined Science"> Combined Science</label>
+<div class="cat">COMMERCIALS</div><div></div>
+<label><input type="checkbox" name="teacherSubject" value="Accounting"> Accounting</label>
+<label><input type="checkbox" name="teacherSubject" value="Commerce"> Commerce</label>
+<label><input type="checkbox" name="teacherSubject" value="Economics"> Economics</label>
+<label><input type="checkbox" name="teacherSubject" value="Business Enterprise Skills (BES)"> BES</label>
+<div class="cat">ARTS & HUMANITIES</div><div></div>
+<label><input type="checkbox" name="teacherSubject" value="History"> History</label>
+<label><input type="checkbox" name="teacherSubject" value="Geography"> Geography</label>
+<label><input type="checkbox" name="teacherSubject" value="Shona"> Shona</label>
+<label><input type="checkbox" name="teacherSubject" value="Literature in English"> Literature in English</label>
+<label><input type="checkbox" name="teacherSubject" value="Heritage Studies"> Heritage Studies</label>
+<label><input type="checkbox" name="teacherSubject" value="Family & Religious Studies (FRS)"> FRS</label>
+<div class="cat">TECHNICALS</div><div></div>
+<label><input type="checkbox" name="teacherSubject" value="Computer Science"> Computer Science</label>
+<label><input type="checkbox" name="teacherSubject" value="Agriculture"> Agriculture</label>
+<label><input type="checkbox" name="teacherSubject" value="Building Technology"> Building Technology</label>
+<label><input type="checkbox" name="teacherSubject" value="Textile Technology"> Textile Technology</label>
+</div>
+<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn-sec" style="margin:0" onclick="selectAll()">Select All 20</button><button type="button" class="btn-sec" style="margin:0" onclick="clearAll()">Clear All</button></div>
+<label>7. Short Bio — Why Should Parents Choose You?</label><textarea id="tBio" rows="2" placeholder="e.g. 10 years teaching Maths, 95% pass rate, patient with Form 1"></textarea>
+<label>8. Qualification</label><input id="tQual" placeholder="e.g. BSc Maths, PGDE">
+<label>9. Your EcoCash — Where $5 Goes *</label><input id="tEcocash" placeholder="+263 77 ___ ____" required>
+<label>10. InnBucks / Bank (Optional)</label><input id="tBank" placeholder="Optional">
+<p id="regError" style="color:#FF2E9A;font-size:13px;text-align:center;margin-top:10px"></p>
+<button class="btn" type="submit" id="regBtn">⚡ Register & Create My Access Key →</button>
+</form>
+<p style="font-size:12px;color:#94A3B8;text-align:center;margin-top:12px">Already registered? <b style="color:#00F0FF;cursor:pointer" onclick="showLogin()">Show My Access Key</b></p>
+<p style="font-size:11px;color:#64748B;text-align:center">🔒 Password hashed PBKDF2 100,000x. Real password never saved.</p>
+</div></div>
+
+<!-- LOGIN / SHOW KEY -->
+<div id="loginPage" class="wrap hidden"><div class="card"><h3>🔑 Show My Access Key</h3><p class="sub">Enter Phone + Password you registered with. System will show your personal key.</p>
+<form id="teacherLoginForm"><label>Phone *</label><input id="lPhone" placeholder="+263 ..." required><label>Platform Password *</label><input id="lPass" type="password" required><p id="loginError" style="color:#FF2E9A;text-align:center;font-size:13px"></p><button class="btn" type="submit" id="loginBtn">Show My Access Key →</button></form>
+<div id="keyShowBox" class="hidden key-big"><p style="font-size:12px;color:#94A3B8">YOUR PERSONAL TEACHER ACCESS KEY — Save it! Use on main file.</p><b id="keyShowText">PHA-T-XXXX-0000</b><p id="keyShowSub" style="font-size:13px;margin-top:8px"></p><button class="btn-sec" onclick="copyKey()">📋 Copy Key</button><button class="btn" onclick="alert('Now open index.html → Login → Choose Teacher → Paste this key!')">Go To Main File →</button></div>
+<p style="text-align:center;margin-top:10px">No account? <b style="color:#00F0FF;cursor:pointer" onclick="showRegister()">Register Teacher</b></p></div></div>
+
+<!-- SUCCESS -->
+<div id="successPage" class="wrap hidden"><div class="card"><h3>✅ Teacher Registered! Your Access Key Created!</h3>
+<div class="key-big"><p style="font-size:12px;color:#94A3B8">YOUR PERSONAL TEACHER ACCESS KEY — SAVE IT NOW! Screenshot this!</p><b id="newKeyText">PHA-T-XXXX-0000</b><p style="font-size:12px;color:#FF2E9A;margin-top:6px">⚠️ If you lose it, login here to see it again.</p></div>
+<p id="successMsg" style="margin-top:12px"></p>
+<button class="btn-sec" onclick="copyNewKey()">📋 Copy My Key</button>
+<button class="btn" onclick="alert('Now open index.html → Login with same Phone + Password → Choose Teacher → Paste this key!')">Go To Main File (index.html) →</button>
+<button class="btn-sec" onclick="showLogin()">Show My Key Again</button></div></div>
+
+<script>
+const TEACHER_DOOR_KEY='PHA-TEACH-2027-PRIME';
+const BACKEND='https://your-backend.com';
+let CURRENT_KEY='';
+function $(id){return document.getElementById(id);}
+function updateCount(){var c=[].slice.call(document.querySelectorAll('input[name="teacherSubject"]:checked')).map(function(x){return x.value});$('teacherCount').innerText=c.length+' selected — '+(c.join(', ')||'None');return c;}
+function selectAll(){document.querySelectorAll('input[name="teacherSubject"]').forEach(function(c){c.checked=true});updateCount();}
+function clearAll(){document.querySelectorAll('input[name="teacherSubject"]').forEach(function(c){c.checked=false});updateCount();}
+function showLogin(){$('registerPage').classList.add('hidden');$('successPage').classList.add('hidden');$('loginPage').classList.remove('hidden');}
+function showRegister(){$('loginPage').classList.add('hidden');$('successPage').classList.add('hidden');$('registerPage').classList.remove('hidden');}
+function checkPw(pw){if(!pw)return{ok:false,msg:'Enter password'};if(pw.length<8)return{ok:false,msg:'❌ Too short! Need 8+ chars'};if(pw==='1234'||pw.toLowerCase()==='password')return{ok:false,msg:'❌ Too common!'};if(!/[A-Z]/.test(pw))return{ok:false,msg:'❌ Need 1 Capital, e.g. Teach1234'};if(!/[0-9]/.test(pw))return{ok:false,msg:'❌ Need 1 Number'};if(!/[a-z]/.test(pw))return{ok:false,msg:'❌ Need 1 Small letter'};return{ok:true,msg:'Strong ✅'};}
+async function hashFast(pw,salt){var enc=new TextEncoder();var key=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);var bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:100000,hash:'SHA-256'},key,256);return Array.from(new Uint8Array(bits)).map(function(b){return b.toString(16).padStart(2,'0')}).join('');}
+function makeSalt(){var a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a).map(function(b){return b.toString(16).padStart(2,'0')}).join('');}
+function generateAccessKey(name){var clean=name.trim().toUpperCase().replace(/[^A-Z]/g,'').slice(0,5)||'TEACH';var num=Math.floor(1000+Math.random()*9000);var key='PHA-T-'+clean+'-'+num;try{var all=JSON.parse(localStorage.getItem('pha_teachers')||'[]');while(all.find(function(t){return t.accessKey===key})){num=Math.floor(1000+Math.random()*9000);key='PHA-T-'+clean+'-'+num;}}catch(e){}return key;}
+function copyKey(){navigator.clipboard.writeText($('keyShowText').innerText).then(function(){alert('✅ Key copied: '+$('keyShowText').innerText);});}
+function copyNewKey(){navigator.clipboard.writeText(CURRENT_KEY).then(function(){alert('✅ Key copied: '+CURRENT_KEY);});}
+document.addEventListener('DOMContentLoaded',function(){
+  document.addEventListener('change',function(e){if(e.target.name==='teacherSubject')updateCount();});
+  $('tPass').addEventListener('input',function(){var r=checkPw($('tPass').value);$('passMeter').innerHTML=!$('tPass').value?'':r.ok?'<span style="color:#00FF88">✅ Will Accept: Strong</span>':'<span style="color:#FF2E9A">'+r.msg+'</span>';});
+  try{var s=JSON.parse(localStorage.getItem('pha_teacher')||'null');if(s){$('registerPage').classList.add('hidden');$('loginPage').classList.remove('hidden');$('lPhone').value=s.phone;}}catch(e){}
+  $('teacherRegForm').addEventListener('submit',async function(e){
+    e.preventDefault();
+    var name=$('tName').value.trim(),phone=$('tPhone').value.trim(),pw=$('tPass').value,door=$('tDoor').value.trim(),eco=$('tEcocash').value.trim(),err=$('regError');
+    err.innerText='';
+    if(!name){err.innerText='❌ Enter Full Name';return;}
+    if(!phone||phone==='+263'||phone.replace(/\D/g,'').length<10){err.innerText='❌ Enter full Phone, e.g. +263771234567';return;}
+    var chk=checkPw(pw);if(!chk.ok){err.innerText=chk.msg;return;}
+    if(door!==TEACHER_DOOR_KEY){err.innerText='❌ Wrong Door Key! Use PHA-TEACH-2027-PRIME';return;}
+    var subs=updateCount();if(subs.length===0){err.innerText='❌ Pick at least 1 subject! You can pick many.';return;}
+    if(!eco){err.innerText='❌ Enter EcoCash where $5 goes';return;}
+    var btn=$('regBtn');btn.innerText='Creating Your Access Key... 🔑';btn.disabled=true;await new Promise(function(r){setTimeout(r,50)});
+    var accessKey=generateAccessKey(name);CURRENT_KEY=accessKey;
+    var salt=makeSalt();var hash=await hashFast(pw,salt);
+    var teacher={name:name,displayName:$('tDisplayName').value||name,phone:phone,phoneNorm:phone.replace(/\D/g,''),salt:salt,hash:hash,accessKey:accessKey,doorKey:door,subjects:subs,bio:$('tBio').value,ecocash:eco,bank:$('tBank').value,qualification:$('tQual').value,rating:5.0,students:0,role:'Teacher',approved:true,totalEarnings:0,createdAt:Date.now()};
+    try{await fetch(BACKEND+'/api/teacher/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,phone:phone,password:pw,staffCode:door,subjects:subs,ecocash:eco,qualification:$('tQual').value,displayName:$('tDisplayName').value,bio:$('tBio').value})}).then(function(r){return r.json()}).then(function(d){if(d.accessKey){accessKey=d.accessKey;teacher.accessKey=accessKey;CURRENT_KEY=accessKey;}});}catch(e){}
+    var all=[];try{all=JSON.parse(localStorage.getItem('pha_teachers')||'[]');}catch(e){}
+    all=all.filter(function(t){return t.phoneNorm!==teacher.phoneNorm});all.push(teacher);
+    localStorage.setItem('pha_teachers',JSON.stringify(all));
+    localStorage.setItem('pha_teacher',JSON.stringify(teacher));
+    localStorage.setItem('pha_teacher_subjects',JSON.stringify(subs));
+    var users={};try{users=JSON.parse(localStorage.getItem('pha_users_v2')||'{}');}catch(e){}
+    users[phone.replace(/\D/g,'')]={name:name,phone:phone,salt:salt,hash:hash};localStorage.setItem('pha_users_v2',JSON.stringify(users));
+    $('registerPage').classList.add('hidden');$('successPage').classList.remove('hidden');
+    $('newKeyText').innerText=accessKey;
+    $('successMsg').innerHTML='<b>'+name+'</b> registered!<br>Display Name: '+teacher.displayName+'<br>Subjects: '+subs.join(', ')+'<br>EcoCash for $5: '+eco+'<br><b>Your Access Key: '+accessKey+'</b> — Use this on main file.';
+    btn.innerText='⚡ Register & Create My Access Key →';btn.disabled=false;
+  });
+  $('teacherLoginForm').addEventListener('submit',async function(e){
+    e.preventDefault();
+    var phone=$('lPhone').value.trim(),pw=$('lPass').value,err=$('loginError'),btn=$('loginBtn');
+    err.innerText='';btn.innerText='Verifying... 🔒';btn.disabled=true;await new Promise(function(r){setTimeout(r,50)});
+    var found=null;try{var all2=JSON.parse(localStorage.getItem('pha_teachers')||'[]');found=all2.find(function(t){return t.phoneNorm===phone.replace(/\D/g,'')});if(!found){var single=JSON.parse(localStorage.getItem('pha_teacher')||'null');if(single&&single.phoneNorm===phone.replace(/\D/g,''))found=single;}}catch(e){}
+    if(!found){err.innerText='❌ No teacher with this phone. Register first.';btn.innerText='Show My Access Key →';btn.disabled=false;return;}
+    var h=await hashFast(pw,found.salt);
+    if(h!==found.hash){err.innerText='❌ Wrong Password! Password is case-sensitive.';btn.innerText='Show My Access Key →';btn.disabled=false;return;}
+    CURRENT_KEY=found.accessKey;
+    $('keyShowBox').classList.remove('hidden');
+    $('keyShowText').innerText=found.accessKey;
+    $('keyShowSub').innerHTML='Name: '+found.name+'<br>Subjects: '+found.subjects.join(', ')+'<br>EcoCash: '+found.ecocash;
+    err.innerHTML='<span style="color:#00FF88">✅ Welcome back, '+found.name+'!</span>';
+    btn.innerText='Show My Access Key →';btn.disabled=false;
+  });
+});
+</script></body></html>
