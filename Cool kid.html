@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAM and ROM Electronics | Beatrice</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,Arial,sans-serif}
+body{background:#f6f6f7;color:#1a1a1a}
+.announce{background:#111;color:#fff;text-align:center;padding:9px;font-size:13px;font-weight:700}
+header{background:#fff;position:sticky;top:0;z-index:40;box-shadow:0 1px 10px rgba(0,0,0,.08)}
+.head{max-width:1320px;margin:auto;padding:14px 4%;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.logo{font-size:25px;font-weight:900;cursor:pointer}.logo span{color:#ff6a00}
+.logo small{display:block;font-size:11px;color:#777;letter-spacing:1px}
+.search{flex:1;min-width:200px;display:flex;border:2px solid #ff6a00;border-radius:28px;overflow:hidden}
+.search input{flex:1;border:0;padding:12px 16px;outline:none}
+.search button{background:#ff6a00;color:#fff;border:0;padding:0 22px;font-weight:800;cursor:pointer}
+.cartBtn{background:#111;color:#fff;border:0;padding:12px 17px;border-radius:28px;font-weight:800;cursor:pointer}
+nav{max-width:1320px;margin:auto;padding:0 4% 12px;display:flex;gap:8px;overflow:auto}
+nav a{background:#f1f1f1;padding:10px 18px;border-radius:22px;font-weight:800;white-space:nowrap;cursor:pointer}
+nav a.active,nav a:hover{background:#ff6a00;color:#fff}
+.wrap{max-width:1320px;margin:auto;padding:18px 4%}
+.page{display:none}.page.active{display:block}
+.hero{background:linear-gradient(100deg,#111,#3a2200 55%,#ff6a00);color:#fff;border-radius:20px;padding:40px 32px;position:relative;overflow:hidden;min-height:340px}
+.hero:before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:rgba(255,255,255,.16);right:-90px;top:-150px}
+.hero:after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:rgba(0,0,0,.18);right:180px;bottom:-150px}
+.heroText{position:relative;z-index:3;max-width:560px}
+.hero h1{font-size:38px;line-height:1.1}.hero p{margin:13px 0 20px;line-height:1.65}
+.hero button{background:#fff;color:#111;border:0;padding:13px 24px;border-radius:28px;font-weight:900;cursor:pointer;margin-right:8px;margin-bottom:8px}
+.hero button.orange{background:#ff6a00;color:#fff}
+.hero3d{position:absolute;right:10px;top:20px;width:46%;height:300px;perspective:900px;z-index:1}
+.floatCard{position:absolute;background:#fff;border-radius:18px;padding:12px;box-shadow:0 25px 50px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
+.floatCard img{max-width:100%;max-height:100%;object-fit:contain}
+.fc1{width:150px;height:210px;right:150px;top:35px;transform:rotateY(-18deg) rotateZ(-6deg);animation:float1 4s ease-in-out infinite}
+.fc2{width:140px;height:170px;right:20px;top:10px;transform:rotateY(16deg) rotateZ(6deg);animation:float2 5s ease-in-out infinite}
+.fc3{width:190px;height:130px;right:55px;bottom:5px;transform:rotateX(12deg) rotateY(-12deg);animation:float1 6s ease-in-out infinite}
+@keyframes float1{0%,100%{translate:0 0}50%{translate:0 -14px}}
+@keyframes float2{0%,100%{translate:0 0}50%{translate:0 12px}}
+.collections{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:18px 0}
+.collection{position:relative;overflow:hidden;border-radius:18px;padding:24px 12px 20px;text-align:center;cursor:pointer;color:#fff;box-shadow:0 10px 22px rgba(0,0,0,.14);transition:.25s}
+.collection:hover{transform:translateY(-5px) scale(1.02)}
+.collection:before{content:"";position:absolute;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.18);right:-35px;top:-45px}
+.collection:after{content:"";position:absolute;width:70px;height:70px;border-radius:50%;background:rgba(0,0,0,.14);left:-25px;bottom:-35px}
+.collection div{position:relative;z-index:2;width:68px;height:68px;margin:auto;background:rgba(255,255,255,.92);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;box-shadow:0 8px 18px rgba(0,0,0,.22)}
+.collection b{position:relative;z-index:2;display:block;margin-top:11px;font-size:14px;text-shadow:0 1px 4px rgba(0,0,0,.25)}
+.catPhones{background:linear-gradient(135deg,#111827,#2563eb)}
+.catLaptops{background:linear-gradient(135deg,#312e81,#7c3aed)}
+.catAudio{background:linear-gradient(135deg,#831843,#ec4899)}
+.catAccessories{background:linear-gradient(135deg,#7c2d12,#ff6a00)}
+.catSolar{background:linear-gradient(135deg,#713f12,#f59e0b)}
+.catMusungo{background:linear-gradient(135deg,#052e16,#16a34a)}
+.catHome{background:linear-gradient(135deg,#450a0a,#dc2626)}
+.catServices{background:linear-gradient(135deg,#111,#ff6a00)}
+.trust{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0}
+.trust div{background:#fff;padding:18px;border-radius:14px;text-align:center}
+.about{background:#fff;border-radius:18px;padding:28px;line-height:1.75}.about h2{margin-bottom:10px}
+.sectionHead{display:flex;justify-content:space-between;align-items:center;margin:24px 0 10px;flex-wrap:wrap;gap:10px}
+.sectionHead h2{font-size:22px}
+.grid{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.grid::-webkit-scrollbar{height:6px}
+.grid::-webkit-scrollbar-thumb{background:#ff6a00;border-radius:10px}
+.gridWrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px;overflow:visible}
+.card{background:#fff;border-radius:12px;overflow:hidden;border:1px solid #eee;flex:0 0 185px;scroll-snap-align:start}
+.gridWrap .card{flex:none}
+.card:hover{box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.img{aspect-ratio:1/1;background:#fff;display:flex;align-items:center;justify-content:center;padding:10px;cursor:pointer}
+.img img{max-width:100%;max-height:100%;object-fit:contain}
+.body{padding:10px}.title{font-size:13px;line-height:1.35;height:36px;overflow:hidden;font-weight:600;cursor:pointer}
+.spec{font-size:11px;color:#777;margin:4px 0;height:26px;overflow:hidden}
+.price{color:#ff6a00;font-size:18px;font-weight:900}
+.piece{font-size:11px;color:#777;line-height:1.4}
+.supplier{font-size:11px;color:#555;margin:6px 0;border-top:1px solid #f0f0f0;padding-top:6px;line-height:1.4}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.chat{background:#fff;color:#ff6a00;border:1px solid #ff6a00;padding:8px 2px;border-radius:20px;font-weight:800;cursor:pointer;font-size:12px}
+.add{background:#ff6a00;color:#fff;border:0;padding:8px 2px;border-radius:20px;font-weight:800;cursor:pointer;font-size:12px}
+.chips{display:flex;gap:8px;overflow:auto;padding:4px 0 8px}
+.chips a{background:#fff;border:1px solid #ddd;padding:9px 15px;border-radius:22px;font-weight:700;white-space:nowrap;cursor:pointer;font-size:14px}
+.chips a.active{background:#111;color:#fff}
+.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.service{background:#fff;border-radius:16px;border:1px solid #eee;overflow:hidden}
+.serviceImg{height:175px;position:relative;background:#eee}
+.serviceImg img{width:100%;height:100%;object-fit:cover;display:block}
+.serviceLogo{position:absolute;left:12px;bottom:12px;background:rgba(17,17,17,.88);color:#fff;font-weight:900;font-size:12px;padding:7px 11px;border-radius:20px}
+.serviceBody{padding:20px}.serviceBody h3{margin:0 0 8px}.serviceBody p{color:#555;line-height:1.6;font-size:14px}
+.serviceBody button{margin-top:14px;background:#ff6a00;color:#fff;border:0;padding:11px 18px;border-radius:24px;font-weight:800;cursor:pointer}
+.serviceHero{position:relative;border-radius:20px;overflow:hidden;min-height:260px;background:#111;color:#fff;margin-bottom:20px}
+.serviceHero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.serviceHeroText{position:relative;z-index:2;padding:36px 30px;max-width:620px}
+.serviceHeroText h2{font-size:36px;line-height:1.1}.serviceHeroText p{margin:12px 0 18px;line-height:1.65}
+.logoBadge{display:inline-flex;background:#ff6a00;color:#fff;font-weight:900;padding:8px 14px;border-radius:24px;margin-bottom:14px}
+.brandStrip{display:flex;gap:10px;overflow:auto;margin:16px 0}
+.brandStrip span{background:#111;color:#fff;font-weight:900;padding:11px 18px;border-radius:24px;white-space:nowrap}
+.brandStrip span:nth-child(even){background:#ff6a00}
+.box{background:#fff;max-width:640px;margin:24px auto;padding:28px;border-radius:18px}
+input,select,textarea{width:100%;padding:13px;margin:8px 0 14px;border:1px solid #ddd;border-radius:10px}
+.green{width:100%;background:#22c55e;color:#fff;border:0;padding:15px;border-radius:28px;font-weight:800;cursor:pointer}
+.note{background:#fff8f1;border:1px solid #ffd7b8;padding:16px;border-radius:14px;margin-top:18px;line-height:1.65;font-size:14px}
+.drawer{position:fixed;top:0;right:-105%;width:94%;max-width:420px;height:100%;background:#fff;z-index:70;padding:22px;transition:.3s;overflow:auto;box-shadow:-4px 0 24px rgba(0,0,0,.2)}
+.drawer.open{right:0}.item{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid #eee;align-items:center}
+.item img{width:58px;height:58px;object-fit:contain}
+.qty button{width:28px;height:28px;border-radius:50%;border:0;background:#f3f4f6;font-weight:800}
+.total{font-size:23px;font-weight:900;margin:16px 0}
+.close{float:right;background:#ef4444;color:#fff;border:0;width:34px;height:34px;border-radius:50%;cursor:pointer}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:80;padding:18px}
+.modalBox{background:#fff;max-width:560px;margin:5vh auto;border-radius:20px;padding:26px;max-height:90vh;overflow:auto}
+.modalBox .big{height:300px;display:flex;align-items:center;justify-content:center}
+.modalBox .big img{max-width:100%;max-height:100%;object-fit:contain}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:12px 20px;border-radius:24px;display:none;z-index:90}
+footer{background:#111;color:#ccc;text-align:center;padding:30px;line-height:1.9;margin-top:32px}
+@media(max-width:760px){
+.hero{min-height:450px;padding-bottom:210px}.hero h1{font-size:29px}.heroText{max-width:100%}
+.hero3d{width:100%;height:190px;top:auto;bottom:8px;right:0}
+.fc1{width:105px;height:150px;right:auto;left:8%;top:15px}
+.fc2{width:105px;height:130px;right:8%;top:5px}.fc3{display:none}
+.card{flex-basis:155px}.gridWrap{grid-template-columns:1fr 1fr}
+.price{font-size:16px}.btns{grid-template-columns:1fr}.chat{display:none}
+.collections{grid-template-columns:repeat(4,1fr);gap:8px}
+.collection{padding:16px 4px 12px}.collection div{width:48px;height:48px;font-size:26px}
+.collection b{font-size:11px}
+}
+</style></head><body>
+
+<div class="announce">Free delivery in Beatrice • Harare prices • Call/WhatsApp 0772111349</div>
+<header>
+<div class="head">
+<div class="logo" onclick="showPage('home')">RAM<span>andROM</span><small>ELECTRONICS & ELECTRICAL SERVICES • BEATRICE</small></div>
+<div class="search"><input placeholder="Search phones, laptops, appliances..." onkeyup="searchProducts(this.value)"><button onclick="showPage('shop')">Search</button></div>
+<button class="cartBtn" onclick="openCart()">🛒 Cart (<span id="count">0</span>)</button>
+</div>
+<nav>
+<a id="nav-home" class="active" onclick="showPage('home')">Home</a>
+<a id="nav-shop" onclick="showPage('shop')">Shop</a>
+<a id="nav-services" onclick="showPage('services')">Services</a>
+<a id="nav-checkout" onclick="showPage('checkout')">Checkout</a>
+</nav>
+</header>
+
+<section id="page-home" class="page active"><div class="wrap">
+<div class="hero">
+<div class="heroText">
+<h1>RAM and ROM Electronics</h1>
+<p>Phones, laptops, audio, accessories, rechargeable & solar lights, home appliances and electrical services in Beatrice. Harare prices.</p>
+<button class="orange" onclick="showPage('shop')">Shop Products</button>
+<button onclick="showPage('services')">Our Services</button>
+</div>
+<div class="hero3d">
+<div class="floatCard fc1"><img src="https://www.itel-india.com/images/product-listing/filterPhoneImages/A70.webp" alt="itel A70" onerror="this.onerror=null;this.src='https://umiyamobile.com/wp-content/uploads/INFINIX-X6725SMART10-464GB.png'"></div>
+<div class="floatCard fc2"><img src="https://cdn.bestsuppliers.com/seo_products_img/jgzm/1600135149341/e244ade95a8c3ae095f9438be3f34279.jpg!/rotate/180" alt="Rechargeable Bulb" onerror="this.onerror=null;this.src='https://cdn.bestsuppliers.com/seo_products_img/wanglailighting/1600904541925/2a922d5f3e373c22be5741033e8e7878.png!/rotate/180/sq/400'"></div>
+<div class="floatCard fc3"><img src="https://v-comp.com.ua/img/20200526222900933.jpg" alt="HP Laptop" onerror="this.onerror=null;this.src='https://ssl-product-images.www8-hp.com/digmedialib/prodimg/lowres/c06742920.jpg'"></div>
+</div>
+</div>
+
+<div class="sectionHead"><h2>Shop by Category</h2></div>
+<div class="collections">
+<div class="collection catPhones" onclick="goCat('Phones')"><div>📱</div><b>Phones</b></div>
+<div class="collection catLaptops" onclick="goCat('Laptops')"><div>💻</div><b>Laptops</b></div>
+<div class="collection catAudio" onclick="goCat('Audio')"><div>🎧</div><b>Audio</b></div>
+<div class="collection catAccessories" onclick="goCat('Accessories')"><div>🔌</div><b>Accessories</b></div>
+<div class="collection catSolar" onclick="goCat('Rechargeable & Solar Lights')"><div>💡</div><b>Rechargeable & Solar</b></div>
+<div class="collection catMusungo" onclick="goCat('Cables & Musungo')"><div>🔋</div><b>Cables & Musungo</b></div>
+<div class="collection catHome" onclick="goCat('Home Appliances')"><div>🏠</div><b>Home Appliances</b></div>
+<div class="collection catServices" onclick="showPage('services')"><div>⚡</div><b>Electrical Services</b></div>
+</div>
+
+<div class="trust">
+<div>🚚<h3>Free Beatrice Delivery</h3><p>For locals</p></div>
+<div>✅<h3>Test Before You Pay</h3><p>Check on delivery</p></div>
+<div>🏠<h3>Home Appliances</h3><p>Kango, Haz, Pineware, Salton, Capri</p></div>
+<div>📞<h3>0772111349</h3><p>Call or WhatsApp</p></div>
+</div>
+
+<div class="about"><h2>About Us</h2>
+<p>RAM and ROM Electronics is based in <b>Beatrice, Zimbabwe</b>. We sell phones, laptops, audio, accessories and home appliances at Harare prices, and we offer electrical services including ZESA prepaid meter installation, faulty meter repair and replacement, meter token problems, wiring from meter to house, house wiring, solar and inverter installation.</p>
+<p style="margin-top:10px"><b>Location:</b> Beatrice &nbsp;|&nbsp; <b>Call/WhatsApp:</b> 0772111349 &nbsp;|&nbsp; <b>Delivery:</b> Free in Beatrice</p></div>
+
+<div class="sectionHead"><h2>Our Services</h2><a onclick="showPage('services')" style="color:#ff6a00;font-weight:800;cursor:pointer">View all services →</a></div>
+<div class="services" id="homeServices"></div>
+
+<div class="sectionHead"><h2>Featured Products</h2><a onclick="showPage('shop')" style="color:#ff6a00;font-weight:800;cursor:pointer">View shop →</a></div>
+<div class="grid" id="featured"></div>
+</div></section>
+
+<section id="page-shop" class="page"><div class="wrap">
+<div class="sectionHead"><h2>Shop</h2>
+<select onchange="sortMode=this.value;renderShop()" style="padding:10px;border:1px solid #ddd;border-radius:10px">
+<option value="default">Sort: Recommended</option><option value="low">Price: Low to High</option>
+<option value="high">Price: High to Low</option><option value="name">Name: A to Z</option>
+</select></div>
+<div class="chips" id="chips"></div>
+<div id="shopSections"></div>
+<div class="note"><b>Harare price note:</b> Prices checked from Harare sellers where published, Kango and Zimall for appliances. Items marked confirm have no published Harare price, confirm stock and final price on WhatsApp <b>0772111349</b>.</div>
+</div></section>
+
+<section id="page-services" class="page"><div class="wrap">
+<div class="serviceHero">
+<img src="https://ukno.in/uploads/images/Anbu_Electrical_Plumbing_work_featured_1305384123.jpeg" alt="Electrical distribution board" onerror="this.onerror=null;this.src='https://www.platinumelectricians.com.au/hs-fs/hubfs/images/website/solar/inverter2.jpg?width=3000&name=inverter2.jpg'">
+<div class="serviceHeroText">
+<div class="logoBadge">⚡ RAM and ROM Electrical Services</div>
+<h2>Electrical Services in Beatrice</h2>
+<p>ZESA prepaid meters, house wiring, fault repairs, solar and inverter installation. Call or WhatsApp 0772111349.</p>
+<button class="green" style="width:auto;padding:13px 24px" onclick="document.getElementById('serviceForm').scrollIntoView()">Request a Service</button>
+</div></div>
+<div class="brandStrip"><span>⚡ RAM and ROM</span><span>🧾 Prepaid Meters</span><span>☀️ Solar & Inverter</span><span>🏠 House Wiring</span><span>💡 Solar Lights</span><span>📱 Phone Setup</span></div>
+<div class="sectionHead"><h2>Services We Offer</h2></div>
+<div class="services" id="allServices"></div>
+<div class="box" id="serviceForm">
+<h2 style="text-align:center">Request a Service</h2>
+<p style="text-align:center;color:#666;margin:8px">Sends directly to WhatsApp 0772111349</p>
+<input id="sName" placeholder="Your name"><input id="sPhone" placeholder="Your phone number">
+<input id="sPlace" placeholder="Your area in Beatrice">
+<select id="sService">
+<option value="" selected disabled>Choose a service</option>
+<option>ZESA Prepaid Meter Installation</option><option>Faulty Meter Repair & Replacement</option>
+<option>Meter Token Problem</option><option>Wiring From Meter to House</option>
+<option>House Wiring / Electrical Installation</option><option>Electrical Fault Finding & Repair</option>
+<option>Solar & Inverter Installation</option><option>Rechargeable / Solar Light Setup</option>
+<option>Phone Setup / Accessories</option><option>Other Electrical Service</option>
+</select>
+<textarea id="sMsg" placeholder="Describe the job..."></textarea>
+<button class="green" onclick="sendService()">Send Request on WhatsApp</button>
+</div>
+</div></section>
+
+<section id="page-checkout" class="page"><div class="wrap">
+<div class="box"><h2 style="text-align:center">Checkout</h2>
+<p style="text-align:center;color:#666;margin:8px">Free delivery in Beatrice. Test before you pay.</p>
+<label><b>Full Name</b></label><input id="pName">
+<label><b>WhatsApp Number</b></label><input id="pPhone">
+<label><b>Delivery Place in Beatrice</b></label><input id="pPlace">
+<label><b>Product</b></label><select id="pProduct"></select>
+<label><b>Payment Method</b></label><select id="pMethod"><option>EcoCash</option><option>USD Cash on Delivery</option></select>
+<label><b>EcoCash Number</b></label><input id="pEco">
+<label><b>Message / Feedback</b></label><textarea id="pMsg"></textarea>
+<button class="green" onclick="sendOrder()">Place Order on WhatsApp</button>
+</div></div></section>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="modalBox" id="modalBox"></div></div>
+<div class="drawer" id="drawer">
+<button class="close" onclick="closeCart()">✕</button><h2>🛒 Your Cart</h2>
+<div id="cartItems"></div>
+<p style="color:#059669;font-weight:700">Delivery in Beatrice: FREE</p>
+<div class="total">Total: US$<span id="total">0</span></div>
+<input id="cName" placeholder="Your name"><input id="cPlace" placeholder="Delivery place in Beatrice">
+<button class="green" onclick="checkout()">Checkout on WhatsApp</button>
+</div>
+<div class="toast" id="toast"></div>
+<footer><b>RAM and ROM Electronics</b><br>Electronics & Electrical Services • Beatrice, Zimbabwe<br>Call / WhatsApp: 0772111349<br>© 2026 RAM and ROM Electronics</footer>
+
+<script>
+const WA="263772111349";
+const G="https://fdn2.gsmarena.com/vv/bigpic/";
+const BOARD="https://ukno.in/uploads/images/Anbu_Electrical_Plumbing_work_featured_1305384123.jpeg";
+const INVERTER="https://www.platinumelectricians.com.au/hs-fs/hubfs/images/website/solar/inverter2.jpg?width=3000&name=inverter2.jpg";
+const WIRING="https://www.hughesdaleelectrical.com.au/uploads/home-wiring-2.jpg";
+const services=[
+{logo:"🧾 PREPAID METERS",title:"ZESA Prepaid Meter Installation",desc:"Installation of prepaid electricity meters for homes and businesses.",img:"https://www.myjoyonline.com/wp-content/uploads/2026/03/Screenshot-2026-03-05-at-5.38.21-AM-1024x610.png"},
+{logo:"🛠️ METER REPAIR",title:"Faulty Meter Repair & Replacement",desc:"Checking, repairing and replacing faulty prepaid meters. Token problems also fixed.",img:"https://media.naijahouses.com/tmp/1732204685_1732179475427.jpg"},
+{logo:"⚡ HOUSE WIRING",title:"Wiring From Meter to House",desc:"Wiring from prepaid meter to house, distribution board, lights and sockets.",img:BOARD},
+{logo:"🏠 ELECTRICAL INSTALLATION",title:"House Wiring & Electrical Installations",desc:"New wiring, rewiring, lights, sockets, switches and distribution board work.",img:WIRING},
+{logo:"🔌 FAULT REPAIRS",title:"Electrical Fault Finding & Repairs",desc:"Tripping power, dead sockets, faulty lights, burnt plugs and loose connections.",img:BOARD},
+{logo:"☀️ SOLAR & INVERTER",title:"Solar & Inverter Installation",desc:"Solar panels, batteries, inverters and backup power for lights, TV and charging.",img:INVERTER},
+{logo:"💡 SOLAR LIGHTS",title:"Rechargeable & Solar Light Setup",desc:"Emergency bulbs, solar flood lights, solar home kits and security lights.",img:"https://markpedia-store.s3.amazonaws.com/static/marketplaceproducts/imageye___-_imgi_460_H5598bfd11f494514aba7abf8b76e21ccL.jpg"}
+];
+function serviceCard(s,button){
+ return `<div class="service"><div class="serviceImg"><img src="${s.img}" alt="${s.title}" onerror="this.onerror=null;this.src='${INVERTER}'"><div class="serviceLogo">${s.logo}</div></div>
+ <div class="serviceBody"><h3>${s.title}</h3><p>${s.desc}</p>${button?`<button onclick="pickService('${s.title}')">Request This Service</button>`:""}</div></div>`;
+}
+homeServices.innerHTML=services.slice(0,4).map(s=>serviceCard(s,false)).join("");
+allServices.innerHTML=services.map(s=>serviceCard(s,true)).join("");
+
+const products=[
+{name:"Samsung Galaxy A05",cat:"Phones",spec:"64GB • Harare price",price:100,img:G+"samsung-galaxy-a05.jpg"},
+{name:"Samsung Galaxy A06",cat:"Phones",spec:"64GB • Harare price",price:100,img:"https://orifon.co.ke/wp-content/uploads/2024/12/Samsung-Galaxy-A06-a-450x450.jpg"},
+{name:"Samsung Galaxy A15",cat:"Phones",spec:"128GB • Harare price",price:150,img:"https://ilab.lv/images/devices/samsung/samsung-galaxy-a15-4g.webp"},
+{name:"Samsung Galaxy A16",cat:"Phones",spec:"128GB • Harare price",price:155,img:G+"samsung-galaxy-a16-5g.jpg"},
+{name:"Samsung Galaxy A25",cat:"Phones",spec:"128GB • Harare price",price:200,img:G+"samsung-galaxy-a25.jpg"},
+{name:"Samsung Galaxy A35",cat:"Phones",spec:"128GB • Harare price",price:260,img:G+"samsung-galaxy-a35.jpg"},
+{name:"Samsung Galaxy S23",cat:"Phones",spec:"128GB • Confirm Harare price",price:480,img:G+"samsung-galaxy-s23-5g.jpg"},
+{name:"Samsung Galaxy S24",cat:"Phones",spec:"128GB • Confirm Harare price",price:620,img:G+"samsung-galaxy-s24-5g-sm-s921.jpg"},
+{name:"itel A50",cat:"Phones",spec:"64GB • Confirm Harare price",price:75,img:G+"itel-a50.jpg"},
+{name:"itel A60",cat:"Phones",spec:"64GB • Confirm Harare price",price:80,img:G+"itel-a60.jpg"},
+{name:"itel A70",cat:"Phones",spec:"128GB • Zim retail price",price:89,img:"https://www.itel-india.com/images/product-listing/filterPhoneImages/A70.webp"},
+{name:"itel P55",cat:"Phones",spec:"128GB • Confirm Harare price",price:95,img:G+"itel-p55.jpg"},
+{name:"itel S23",cat:"Phones",spec:"128GB • Confirm Harare price",price:110,img:G+"itel-s23.jpg"},
+{name:"Tecno Pop 8",cat:"Phones",spec:"128GB • Confirm Harare price",price:120,img:G+"tecno-pop-8.jpg"},
+{name:"Tecno Spark 20",cat:"Phones",spec:"128GB • Confirm Harare price",price:155,img:G+"tecno-spark-20.jpg"},
+{name:"Tecno Spark 20 Pro",cat:"Phones",spec:"256GB • Confirm Harare price",price:230,img:G+"tecno-spark-20-pro.jpg"},
+{name:"Tecno Camon 30",cat:"Phones",spec:"256GB • Confirm Harare price",price:260,img:G+"tecno-camon-30.jpg"},
+{name:"Redmi A3",cat:"Phones",spec:"64GB • Confirm Harare price",price:95,img:G+"xiaomi-redmi-a3.jpg"},
+{name:"Redmi 13C",cat:"Phones",spec:"128GB • Confirm Harare price",price:140,img:G+"xiaomi-redmi-13c.jpg"},
+{name:"Redmi 14C",cat:"Phones",spec:"128GB • Confirm Harare price",price:140,img:G+"xiaomi-redmi-14c.jpg"},
+{name:"Redmi Note 13",cat:"Phones",spec:"128GB • Confirm Harare price",price:195,img:G+"xiaomi-redmi-note-13-4g.jpg"},
+{name:"Redmi Note 14",cat:"Phones",spec:"128GB • Confirm Harare price",price:220,img:G+"xiaomi-redmi-note-14-4g.jpg"},
+{name:"Infinix Smart 9",cat:"Phones",spec:"64GB • Confirm Harare price",price:85,img:"https://www.ectgadget.com/assets/images/products/gallery/198529_x6532_smart-9.webp"},
+{name:"Infinix Smart 10 HD",cat:"Phones",spec:"64GB • Confirm Harare price",price:80,img:"https://umiyamobile.com/wp-content/uploads/INFINIX-X6725SMART10-464GB.png"},
+{name:"Infinix Hot 50i",cat:"Phones",spec:"128GB • Confirm Harare price",price:125,img:"https://rutinitas.co.id/wp-content/uploads/2024/10/Infinix-Hot-50i-Product-Image-2-1024x576.jpg"},
+{name:"Infinix Note 40",cat:"Phones",spec:"256GB • Confirm Harare price",price:240,img:G+"infinix-note-40.jpg"},
+{name:"iPhone XR 128GB",cat:"Phones",spec:"128GB • Confirm Harare price",price:230,img:G+"apple-iphone-xr.jpg"},
+{name:"iPhone 11 128GB",cat:"Phones",spec:"128GB • Harare price",price:242,img:G+"apple-iphone-11.jpg"},
+{name:"iPhone 12 128GB",cat:"Phones",spec:"128GB • Harare price",price:267,img:G+"apple-iphone-12.jpg"},
+{name:"iPhone 13 128GB",cat:"Phones",spec:"128GB • Harare price",price:339,img:G+"apple-iphone-13.jpg"},
+{name:"iPhone 14 128GB",cat:"Phones",spec:"128GB • Confirm Harare price",price:550,img:G+"apple-iphone-14.jpg"},
+{name:"iPhone 15 128GB",cat:"Phones",spec:"128GB • Confirm Harare price",price:700,img:G+"apple-iphone-15.jpg"},
+{name:"HP Laptop Core i3",cat:"Laptops",spec:"8GB RAM • 256GB SSD • Confirm Harare price",price:600,img:"https://v-comp.com.ua/img/20200526222900933.jpg"},
+{name:"HP Laptop Core i5",cat:"Laptops",spec:"8GB RAM • 512GB SSD • Confirm Harare price",price:650,img:"https://ssl-product-images.www8-hp.com/digmedialib/prodimg/lowres/c06742920.jpg"},
+{name:"Used HP EliteBook Study Laptop",cat:"Laptops",spec:"Second-hand • From price • Confirm",price:180,img:"https://ssl-product-images.www8-hp.com/digmedialib/prodimg/lowres/c06742920.jpg"},
+{name:"Used Dell Latitude Study Laptop",cat:"Laptops",spec:"Second-hand • From price • Confirm",price:180,img:"https://cdn.microless.com/products/d05528d034726dcd4ea7b4a740290786-hi.jpg"},
+{name:"ASUS VivoBook 15 Core i3",cat:"Laptops",spec:"Core i3 • 8GB RAM • Confirm Harare price",price:260,img:"https://v-comp.com.ua/img/20200526222900933.jpg"},
+{name:"Dell Latitude 5420",cat:"Laptops",spec:"Core i7 • 8GB RAM • 256GB SSD • Harare price",price:350,img:"https://revibe.co.za/cdn/shop/files/Dell-Latitude-7390-Core-i7-2.png?v=1784042715"},
+{name:"HP EliteBook 840 G8",cat:"Laptops",spec:"Core i5 • 8GB RAM • 256GB SSD • Harare price",price:330,img:"https://ssl-product-images.www8-hp.com/digmedialib/prodimg/lowres/c06742920.jpg"},
+{name:"HP EliteBook 835 G8",cat:"Laptops",spec:"Business laptop • Harare price",price:350,img:"https://v-comp.com.ua/img/20200526222900933.jpg"},
+{name:"Lenovo ThinkPad E15 Gen 2",cat:"Laptops",spec:"Core i7 • 8GB RAM • 512GB SSD • Harare price",price:350,img:"https://www.pbtech.co.nz/imgprod/E/X/EXNBKLEN140043__3.jpg?h=1756875721"},
+{name:"Lenovo ThinkPad Study Laptop",cat:"Laptops",spec:"ThinkPad • Confirm model and price",price:350,img:"https://expertek.ma/web/image/product.image/3771/image_1024/21QG005LFE%20%E2%80%94%20angle_2?unique=e866cb9"},
+{name:"HP OmniBook 3 16 Inch",cat:"Laptops",spec:"16 inch • Harare price",price:650,img:"https://ssl-product-images.www8-hp.com/digmedialib/prodimg/lowres/c06742920.jpg"},
+{name:"HP Victus 15 Gaming Laptop",cat:"Laptops",spec:"Gaming laptop • Harare price",price:900,img:"https://v-comp.com.ua/img/20200526222900933.jpg"},
+{name:"MacBook Air M1",cat:"Laptops",spec:"Apple M1 • Confirm Harare price",price:900,img:"https://ssl-product-images.www8-hp.com/digmedialib/prodimg/lowres/c06742920.jpg"},
+{name:"Dell 15 Core i7 Laptop",cat:"Laptops",spec:"Core i7 • 16GB RAM • Confirm Harare price",price:942,img:"https://cdn.microless.com/products/d05528d034726dcd4ea7b4a740290786-hi.jpg"},
+{name:"Oraimo Wireless Earbuds",cat:"Audio",spec:"Bluetooth • Confirm Harare price",price:12,img:"https://cdn-img.oraimo.com/MA/product/2025/10/11/OTW-323SP-Total.png"},
+{name:"Oraimo SpaceBuds Neo Earbuds",cat:"Audio",spec:"Bluetooth • Confirm Harare price",price:15,img:"https://smartenterprise.co.ke/wp-content/uploads/2026/01/oraimo-spacebuds-otw-630-anc-50db-noise-cancelling-earbuds-smartenterprise-co-ke-13.webp"},
+{name:"Bluetooth Over-Ear Headphones",cat:"Audio",spec:"Wireless • Confirm Harare price",price:12,img:"https://img.kilimall.com/c/obs/seller/10463/goods_image/260316190624_b8af191ab506aa6b8097cfcc4651f8e2.jpg"},
+{name:"Wireless Headphones Noise Cancelling",cat:"Audio",spec:"Bluetooth • Confirm Harare price",price:18,img:"https://i5.walmartimages.com/asr/c1578dd9-a167-4fa3-a381-e60c579dc762.c9e6865b1cd71ab784975c286e0f0af4.jpeg?odnHeight=2000&odnWidth=2000&odnBg=ffffff"},
+{name:"Portable Bluetooth Speaker",cat:"Audio",spec:"Portable • Confirm Harare price",price:15,img:"https://www.cubicpromote.com.au/wp-content/uploads/2026/04/audio-icon.jpg"},
+{name:"Mini Bluetooth Speaker",cat:"Audio",spec:"Small speaker • Confirm Harare price",price:10,img:"https://www.objets-publicitaires-cadeaux.com/377969-zoom/haut-parleur-publicitaire-bluetooth-3w-rechargeable-sans-fil.jpg"},
+{name:"Bluetooth Speaker Grey",cat:"Audio",spec:"Portable • Confirm Harare price",price:15,img:"https://giftec.co.il/img13827_30365_356_5510.jpg"},
+{name:"Phone Cover + Glass Protector",cat:"Accessories",spec:"Cover • Confirm Harare price",price:4,img:"https://i5.walmartimages.com/asr/dd6b2cf2-e48c-4941-b1a2-cba51d9f6438.02be5a13d696e34a2bb852a54b588890.jpeg?odnHeight=576&odnWidth=576&odnBg=FFFFFF"},
+{name:"Tempered Glass Screen Protector",cat:"Accessories",spec:"9H Glass • Confirm model and price",price:8,img:"https://i5.walmartimages.com/asr/dd6b2cf2-e48c-4941-b1a2-cba51d9f6438.02be5a13d696e34a2bb852a54b588890.jpeg?odnHeight=576&odnWidth=576&odnBg=FFFFFF"},
+{name:"Leather Wallet Phone Case",cat:"Accessories",spec:"Wallet cover • Confirm price",price:8,img:"https://i5.walmartimages.com/asr/dd6b2cf2-e48c-4941-b1a2-cba51d9f6438.02be5a13d696e34a2bb852a54b588890.jpeg?odnHeight=576&odnWidth=576&odnBg=FFFFFF"},
+{name:"iPhone Magnetic Case + Glass + Lens Protector",cat:"Accessories",spec:"MagSafe case set • Confirm price",price:23,img:"https://i5.walmartimages.com/asr/dd6b2cf2-e48c-4941-b1a2-cba51d9f6438.02be5a13d696e34a2bb852a54b588890.jpeg?odnHeight=576&odnWidth=576&odnBg=FFFFFF"},
+{name:"32GB microSD Memory Card",cat:"Accessories",spec:"32GB • Confirm Harare price",price:6,img:"https://img.joomcdn.net/8a27b3d0fc1fca6a18a1f8030d50a004477f2605_original.jpeg"},
+{name:"USB Flash Drive + Memory Card",cat:"Accessories",spec:"Flash drive • Confirm size and price",price:8,img:"https://pica.zhimg.com/v2-3a8646840e700957a1fbac84a7350bdf_480w.jpg"},
+{name:"3 in 1 HDMI Cable Set",cat:"Accessories",spec:"HDMI set • Confirm Harare price",price:18,img:"https://www.fotokoch.se/bilddaten/bildextragross/hama-high-speed-hdmi-kabel-stecker-stecker-10_23320_2.jpg"},
+{name:"UGREEN 20W Type-C Fast Charger",cat:"Accessories",spec:"20W PD • Confirm Harare price",price:17,img:"https://www.oma.by/upload/iblock/423/42337baf8b8e5a1efafb5af851d66701.jpg"},
+{name:"Oraimo 10000mAh Power Bank",cat:"Accessories",spec:"10000mAh • Harare price",price:15,img:"https://www.phonestablets.co.ke/wp-content/uploads/2022/09/10000mAh-Power-Bank.jpg"},
+{name:"Oraimo 20000mAh Power Bank",cat:"Accessories",spec:"20000mAh • Harare price",price:25,img:"https://steadmart.com.bd/wp-content/uploads/2026/11/oraimo-traveler-12w-20000mah-power-bank-speed-black.jpg"},
+{name:"Solar Power Bank 10000mAh",cat:"Accessories",spec:"Solar panel • Confirm Harare price",price:30,img:"https://shiningboxes.com/cdn/shop/files/8_4d19f752-3c46-4f0c-adc3-83e4ba7484f4.webp?v=1776760023"},
+{name:"Rechargeable Emergency LED Bulb E27/B22",cat:"Rechargeable & Solar Lights",spec:"Emergency bulb • Confirm Harare price",price:6,img:"https://cdn.bestsuppliers.com/seo_products_img/jgzm/1600135149341/e244ade95a8c3ae095f9438be3f34279.jpg!/rotate/180"},
+{name:"Rechargeable Emergency Bulb with Battery Indicator",cat:"Rechargeable & Solar Lights",spec:"Battery backup • Confirm Harare price",price:7,img:"https://cdn.bestsuppliers.com/seo_products_img/wanglailighting/1600904541925/2a922d5f3e373c22be5741033e8e7878.png!/rotate/180/sq/400"},
+{name:"15W Charging Emergency Light Bulb",cat:"Rechargeable & Solar Lights",spec:"15W • Confirm Harare price",price:8,img:"https://cdn.bestsuppliers.com/seo_products_img/mydelighting/1600204685134/f2ca7cc55bf3392a90a3403aef5b0e47.jpg!/rotate/180"},
+{name:"Solar Flood Light with Solar Panel",cat:"Rechargeable & Solar Lights",spec:"Solar panel • Harare price",price:30,img:"https://markpedia-store.s3.amazonaws.com/static/marketplaceproducts/imageye___-_imgi_460_H5598bfd11f494514aba7abf8b76e21ccL.jpg"},
+{name:"Solar Flood Light IP67 with Panel",cat:"Rechargeable & Solar Lights",spec:"Waterproof • Zim price",price:35,img:"https://danxel.com/cdn/shop/files/1737658629WhatsApp_Image_2024-11-12_at_3.41.43_PM_5.jpg?v=972720397180496531"},
+{name:"Sun King Home 40 Plus Solar Kit",cat:"Rechargeable & Solar Lights",spec:"Solar kit • Confirm Harare price",price:80,img:"https://www.sustainable.co.za/cdn/shop/files/SunKingHome40PlusSolarLightSystem.jpg?v=1727350587&width=1080"},
+{name:"Sun King Home 200X Solar Kit",cat:"Rechargeable & Solar Lights",spec:"Solar kit • Confirm Harare price",price:160,img:"https://d91ztqmtx7u1k.cloudfront.net/ClientContent/Images/Catalogue/20250124071957-5f0d8f44-2c34-4a84-8d0c-c7c12cf4b714.jpg"},
+{name:"Musungo Type-C Fast Charging Cable",cat:"Cables & Musungo",spec:"Type-C • Confirm Harare price",price:3,img:"https://pbs.twimg.com/media/D_SLwBhWsAILWJN.jpg"},
+{name:"Musungo Lightning Cable for iPhone",cat:"Cables & Musungo",spec:"Lightning • Confirm Harare price",price:5,img:"https://ads-analytics.nyc3.digitaloceanspaces.com/ads/images/75a98a46e1505d45492729626093097d-1780842824203.jpg"},
+{name:"Musungo 20000mAh Power Bank",cat:"Cables & Musungo",spec:"20000mAh • Harare market price",price:25,img:"https://ads-analytics.nyc3.digitaloceanspaces.com/ads/images/903461a171c3aaf017d2bc5355c9ab30-1779115539340.jpg"},
+{name:"Musungo 25W Fast Charger Head",cat:"Cables & Musungo",spec:"25W • Confirm Harare price",price:5,img:"https://img.joomcdn.net/d40e13e901ad983f64797e417122075844d6347a_original.jpeg"},
+{name:"Musungo Micro USB Fast Charging Cable",cat:"Cables & Musungo",spec:"Micro USB • Confirm Harare price",price:2,img:"https://static-01.daraz.lk/p/d8aa67b503f1a5a006b364ca9b0a41be.jpg"},
+{name:"Musungo Type-C to Type-C Cable",cat:"Cables & Musungo",spec:"Type-C both ends • Confirm Harare price",price:4,img:"https://images-bucket.bonanzastatic.com/afu/images/39e9/742f/9464_13442373018/s-l1600.jpg"},
+{name:"Musungo 3 in 1 Charging Cable",cat:"Cables & Musungo",spec:"3 in 1 cable • Confirm Harare price",price:5,img:"https://msgbazar.com/cdn/shop/files/04-3-in-1-fast-charging-cable-usb-to-type-c-lightning-micro-usb-1.jpg?v=1785001742&width=533"},
+{name:"Musungo Complete Type-C Charger Set",cat:"Cables & Musungo",spec:"Head + cable • Confirm Harare price",price:8,img:"https://charulatalifestyle.com/_next/image?url=https%3A%2F%2Fres.cloudinary.com%2Fybfk3z5b%2Fimage%2Fupload%2Ff_auto%2Cq_auto%2Fv1786495888%2Fcharulata_uploads%2Fsn1qbbefhd4fpgrzcyst.png&w=2048&q=75"},
+{name:"Kango Plastic Electric Kettle 1.7L",cat:"Home Appliances",spec:"1.7L • Kango Zimbabwe price",price:14,img:"https://tregerproducts.com/start/wp-content/uploads/2023/09/Kango-Plastic-Electric-Kettle.png"},
+{name:"Haz Dry Steam Iron 1400W",cat:"Home Appliances",spec:"1400W • Zimall Zimbabwe price",price:25,img:"https://www.zimall.co.zw/images/products/1447140137HAZ.jpg"},
+{name:"Pineware Dry Steam Iron PSI60",cat:"Home Appliances",spec:"1400W • Zimall Zimbabwe price",price:29,img:"https://www.zimall.co.zw/images/products/1447078409pineware.jpg"},
+{name:"Salton SPF80 Pedestal Fan",cat:"Home Appliances",spec:"Pedestal fan • Zimall Zimbabwe price",price:63,img:"https://www.zimall.co.zw/images/products/1444901524salton%20fans.jpg"},
+{name:"Capri 20L Microwave Oven",cat:"Home Appliances",spec:"20L • Zimall Zimbabwe price",price:169,img:"https://www.zimall.co.zw/images/products/143150968120L.jpg"}
+];
+
+const categories=["All","Phones","Laptops","Audio","Accessories","Rechargeable & Solar Lights","Cables & Musungo","Home Appliances"];
+let cart=JSON.parse(localStorage.getItem("ramromCart")||"[]");
+let currentCat="All",query="",sortMode="default";
+chips.innerHTML=categories.map(c=>`<a class="${c==='All'?'active':''}" onclick="goCat('${c}')">${c}</a>`).join("");
+function showPage(p){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll("nav a").forEach(x=>x.classList.remove("active"));
+ document.getElementById("page-"+p).classList.add("active");
+ document.getElementById("nav-"+p).classList.add("active");
+ window.scrollTo(0,0);
+}
+function goCat(c){
+ currentCat=c;showPage("shop");
+ document.querySelectorAll(".chips a").forEach(a=>a.classList.toggle("active",a.innerText===c));
+ renderShop();
+}
+function fallbackImg(name,cat){
+ name=name.toLowerCase();
+ if(name.includes("a15"))return "https://brother-mart.com/cdn/shop/files/Samsung-A15-5g-Smartphone.jpg?v=1715507912&width=540";
+ if(name.includes("a06"))return "https://elnstore.com/cdn/shop/files/samsung-galaxy-a06-11.jpg?v=1768576288&width=360";
+ if(name.includes("samsung")&&cat==="Phones")return "https://ilab.lv/images/devices/samsung/samsung-galaxy-a15-4g.webp";
+ if(name.includes("itel"))return "https://www.itel-india.com/images/product-listing/filterPhoneImages/A70.webp";
+ if(name.includes("tecno"))return G+"tecno-spark-20.jpg";
+ if(name.includes("redmi"))return G+"xiaomi-redmi-13c.jpg";
+ if(name.includes("smart 9"))return "https://www.iris.ma/123005-large_default/infinix-smart-9.jpg";
+ if(name.includes("hot 50i"))return "https://rutinitas.co.id/wp-content/uploads/2024/10/Infinix-Hot-50i-Product-Image-2-1024x576.jpg";
+ if(name.includes("infinix"))return "https://umiyamobile.com/wp-content/uploads/INFINIX-X6725SMART10-464GB.png";
+ if(name.includes("iphone"))return G+"apple-iphone-11.jpg";
+ if(name.includes("ugreen"))return "https://solashopping.lk/uploads/prod_6a310778d9659.png";
+ if(name.includes("hdmi"))return "https://ugreenstore.lk/wp-content/uploads/2025/04/UGreen-10178-HDMI-Cable-8M-by-otc.lk-in-Sri-Lanka.jpg";
+ if(name.includes("solar power bank"))return "https://media.diy.com/is/image/KingfisherDigital/portable-solar-power-bank-10000mah-with-flashlight-for-phones~5061107321431_01c_MP?$MOB_PREV$&$width=1200&$height=1200";
+ if(name.includes("charger head"))return "https://hallomobile.nl/wp-content/uploads/2025/02/825ff0477e74b1307cec3cc35cb2cb04_ch25aw-2-2000x2000w.jpg";
+ if(name.includes("micro usb"))return "https://aquavu.com/cdn/shop/files/120-111_1.jpg?v=1779547771&width=1080";
+ if(name.includes("type-c to type-c"))return "https://thepihut.com/cdn/shop/files/usb-c-to-usb-c-cable-black-the-pi-hut-40866450112707.jpg?v=1694103790&width=1500";
+ if(name.includes("3 in 1 charging"))return "https://down-id.img.susercontent.com/file/id-11134207-8224r-mkxc8092nuh27c@resize_w423_nl.webp";
+ if(name.includes("kango"))return "https://tregerproducts.com/start/wp-content/uploads/2023/09/Kango-Plastic-Electric-Kettle.png";
+ if(name.includes("haz"))return "https://www.zimall.co.zw/images/products/800x675/1447140137HAZ.jpg";
+ if(name.includes("pineware"))return "https://www.zimall.co.zw/images/products/1447057295pineware_multi_steam_iron_psi70__96414.jpg";
+ if(name.includes("capri"))return "https://www.zimall.co.zw/images/products/800x675/143150968120L.jpg";
+ if(cat==="Audio")return "https://cdn-img.oraimo.com/MA/product/2025/10/11/OTW-323SP-Total.png";
+ if(cat==="Accessories")return "https://img.joomcdn.net/8a27b3d0fc1fca6a18a1f8030d50a004477f2605_original.jpeg";
+ if(cat==="Home Appliances")return "https://tregerproducts.com/start/wp-content/uploads/2023/09/Kango-Plastic-Electric-Kettle.png";
+ if(cat==="Rechargeable & Solar Lights")return "https://cdn.bestsuppliers.com/seo_products_img/jgzm/1600135149341/e244ade95a8c3ae095f9438be3f34279.jpg!/rotate/180";
+ if(cat==="Laptops")return "https://v-comp.com.ua/img/20200526222900933.jpg";
+ if(cat==="Cables & Musungo")return "https://pbs.twimg.com/media/D_SLwBhWsAILWJN.jpg";
+ return "https://img.joomcdn.net/8a27b3d0fc1fca6a18a1f8030d50a004477f2605_original.jpeg";
+}
+function card(p){
+ let i=products.indexOf(p);
+ return `<div class="card"><div class="img" onclick="quickView(${i})"><img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src=fallbackImg('${p.name}','${p.cat}')"></div>
+ <div class="body"><div class="title" onclick="quickView(${i})">${p.name}</div><div class="spec">${p.spec}</div><div class="price">US$${p.price}.00</div>
+ <div class="piece">1 piece • Free Beatrice delivery</div>
+ <div class="supplier"><b>RAM and ROM Electronics</b><br>Beatrice • 0772111349</div>
+ <div class="btns"><button class="chat" onclick="chatNow(${i})">Chat Now</button><button class="add" onclick="addToCart(${i})">Add to Cart</button></div></div></div>`;
+}
+function renderShop(){
+ let list=products.filter(p=>(currentCat==="All"||p.cat===currentCat)&&(p.name+" "+p.cat+" "+p.spec).toLowerCase().includes(query));
+ if(sortMode==="low")list=[...list].sort((a,b)=>a.price-b.price);
+ if(sortMode==="high")list=[...list].sort((a,b)=>b.price-a.price);
+ if(sortMode==="name")list=[...list].sort((a,b)=>a.name.localeCompare(b.name));
+ if(currentCat!=="All"||query){
+  shopSections.innerHTML=list.length?`<div class="sectionHead"><h2>${query?'Search Results':currentCat} (${list.length})</h2></div><div class="grid gridWrap">${list.map(card).join("")}</div>`:"<p>No product found.</p>";
+ }else{
+  shopSections.innerHTML=categories.slice(1).map(cat=>{
+   let items=list.filter(p=>p.cat===cat);
+   return items.length?`<div class="sectionHead"><h2>${cat}</h2><a onclick="goCat('${cat}')" style="color:#ff6a00;font-weight:800;cursor:pointer">View all ${items.length} →</a></div><div class="grid">${items.map(card).join("")}</div>`:"";
+  }).join("");
+ }
+ featured.innerHTML=[products[2],products[10],products[36],products[46]].map(card).join("");
+}
+function searchProducts(q){query=q.toLowerCase();if(q)showPage("shop");renderShop();}
+function quickView(i){
+ let p=products[i];
+ modalBox.innerHTML=`<button class="close" onclick="closeModal()">✕</button>
+ <div class="big"><img src="${p.img}" onerror="this.onerror=null;this.src=fallbackImg('${p.name}','${p.cat}')"></div>
+ <h2>${p.name}</h2><p style="color:#666;margin:8px 0">${p.spec}</p><div class="price">US$${p.price}.00</div>
+ <p style="line-height:1.7;margin:12px 0">Category: ${p.cat}<br>Delivery: Free in Beatrice<br>Seller: RAM and ROM Electronics<br>Call/WhatsApp: 0772111349<br>Confirm stock, warranty and final price on WhatsApp.</p>
+ <div class="btns"><button class="chat" onclick="chatNow(${i})">Chat Now</button><button class="add" onclick="addToCart(${i});closeModal()">Add to Cart</button></div>`;
+ modal.style.display="block";
+}
+function closeModal(){modal.style.display="none";}
+function chatNow(i){let p=products[i];window.open("https://wa.me/"+WA+"?text=Hi RAM and ROM Electronics! Is this available?%0A"+p.name+" - US$"+p.price,"_blank");}
+function save(){localStorage.setItem("ramromCart",JSON.stringify(cart));updateCart();}
+function addToCart(i){
+ let f=cart.find(x=>x.name===products[i].name);
+ f?f.qty++:cart.push({...products[i],qty:1});save();
+ toast.innerText="Added to cart";toast.style.display="block";
+ setTimeout(()=>toast.style.display="none",1600);
+}
+function changeQty(n,d){let f=cart.find(x=>x.name===n);f.qty+=d;if(f.qty<1)cart=cart.filter(x=>x.name!==n);save();}
+function updateCart(){
+ count.innerText=cart.reduce((s,x)=>s+x.qty,0);
+ total.innerText=cart.reduce((s,x)=>s+x.qty*x.price,0);
+ cartItems.innerHTML=cart.length?cart.map(x=>`<div class="item"><img src="${x.img}" onerror="this.onerror=null;this.src=fallbackImg('${x.name}','${x.cat}')">
+ <div style="flex:1"><b>${x.name}</b><br>US$${x.price} × ${x.qty} = <b>US$${x.price*x.qty}</b>
+ <div class="qty"><button onclick="changeQty('${x.name}',-1)">−</button> ${x.qty} <button onclick="changeQty('${x.name}',1)">+</button></div></div></div>`).join(""):"<p style='margin-top:18px'>Your cart is empty.</p>";
+}
+function openCart(){drawer.classList.add("open");}
+function closeCart(){drawer.classList.remove("open");}
+function checkout(){
+ if(!cart.length)return alert("Your cart is empty!");
+ let t=cart.reduce((s,x)=>s+x.qty*x.price,0);
+ let msg="Hi RAM and ROM Electronics!%0AName: "+(cName.value||"Customer")+"%0AI want to order:%0A"+cart.map(x=>"• "+x.name+" x"+x.qty+" = US$"+(x.price*x.qty)).join("%0A")+"%0ADelivery in Beatrice: FREE%0ATOTAL: US$"+t+"%0ADelivery Place: "+(cPlace.value||"Beatrice")+"%0APlease confirm stock and final price.";
+ window.open("https://wa.me/"+WA+"?text="+msg,"_blank");
+}
+function sendOrder(){window.open("https://wa.me/"+WA+"?text=ORDER%0AName: "+pName.value+"%0APhone: "+pPhone.value+"%0ADelivery: "+pPlace.value+"%0AProduct: "+pProduct.value+"%0APayment: "+pMethod.value+"%0AEcoCash: "+pEco.value+"%0AMessage: "+pMsg.value,"_blank");}
+function pickService(service){
+ let map={"ZESA Prepaid Meter Installation":"ZESA Prepaid Meter Installation","Faulty Meter Repair & Replacement":"Faulty Meter Repair & Replacement","Wiring From Meter to House":"Wiring From Meter to House","House Wiring & Electrical Installations":"House Wiring / Electrical Installation","Electrical Fault Finding & Repairs":"Electrical Fault Finding & Repair","Solar & Inverter Installation":"Solar & Inverter Installation","Rechargeable & Solar Light Setup":"Rechargeable / Solar Light Setup"};
+ sService.value=map[service]||service;
+ document.getElementById("serviceForm").scrollIntoView({behavior:"smooth"});
+}
+function sendService(){
+ if(!sService.value)return alert("Please choose a service");
+ window.open("https://wa.me/"+WA+"?text=SERVICE REQUEST%0AName: "+sName.value+"%0APhone: "+sPhone.value+"%0AArea: "+sPlace.value+"%0AService: "+sService.value+"%0ADetails: "+sMsg.value,"_blank");
+}
+pProduct.innerHTML=products.map(p=>`<option>${p.name} - US$${p.price}</option>`).join("");
+renderShop();updateCart();
+console.log("Total products:",products.length);
+</script></body></html>
